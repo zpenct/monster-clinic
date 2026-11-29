@@ -1,0 +1,225 @@
+{
+  "diagnoses": [
+    { "id": "iron-deficiency-anemia", "label": "Iron-deficiency anemia" },
+    { "id": "bone-fracture",          "label": "Bone fracture" },
+    { "id": "fever-infection",        "label": "Fever from an infection" },
+    { "id": "arrhythmia",             "label": "Irregular heartbeat (arrhythmia)" },
+    { "id": "osteoporosis",           "label": "Osteoporosis" },
+    { "id": "hypothermia",            "label": "Hypothermia" }
+  ],
+  "cases": [
+    {
+      "id": "vampire-anemia",
+      "patient": {
+        "name": "Count Pallor",
+        "sprite": "vampire",
+        "complaint": "I am always tired, even at midnight. I get out of breath on the castle stairs, and I look paler than usual!"
+      },
+      "findings": {
+        "xray": {
+          "view": "normal",
+          "caption": "Bones look normal."
+        },
+        "stethoscope": {
+          "rhythm": "fast",
+          "bpm": 110,
+          "caption": "Heart is beating fast: 110 BPM."
+        },
+        "thermometer": {
+          "celsius": 36.8,
+          "caption": "Normal temperature: 36.8 °C."
+        },
+        "microscope": {
+          "view": "anemia",
+          "caption": "Fewer red cells, and they look small and pale."
+        }
+      },
+      "keyEvidence": ["microscope", "stethoscope"],
+      "diagnosis": "iron-deficiency-anemia",
+      "distractors": ["hypothermia", "arrhythmia"],
+      "fact": {
+        "text": "Red blood cells use hemoglobin, which needs iron, to carry oxygen. With too little iron, red cells become small and pale, so the heart beats faster to deliver enough oxygen.",
+        "source": { "org": "TODO verify: MedlinePlus / NHS", "url": "TODO" },
+        "needsReview": true
+      }
+    },
+    {
+      "id": "mummy-fracture",
+      "patient": {
+        "name": "Ramses",
+        "sprite": "mummy",
+        "complaint": "I fell out of my sarcophagus and my arm really hurts. Can you check if anything is broken?"
+      },
+      "findings": {
+        "xray": {
+          "view": "fracture",
+          "caption": "There is a gap and offset in the upper-arm bone — a fracture.",
+          "region": { "x": 20, "y": 10, "r": 10 }
+        },
+        "stethoscope": {
+          "rhythm": "normal",
+          "bpm": 72,
+          "caption": "Normal heartbeat: 72 BPM."
+        },
+        "thermometer": {
+          "celsius": 36.9,
+          "caption": "Normal temperature: 36.9 °C."
+        },
+        "microscope": {
+          "view": "normal",
+          "caption": "Blood cells look normal."
+        }
+      },
+      "keyEvidence": ["xray"],
+      "diagnosis": "bone-fracture",
+      "distractors": ["osteoporosis", "iron-deficiency-anemia"],
+      "fact": {
+        "text": "An X-ray shows bones because they absorb more X-rays than soft tissue. A broken bone heals by forming a callus of new bone tissue; a cast or sling keeps the ends still while it heals.",
+        "source": { "org": "TODO verify: NHS / MedlinePlus", "url": "TODO" },
+        "needsReview": true
+      }
+    },
+    {
+      "id": "werewolf-fever",
+      "patient": {
+        "name": "Lupe",
+        "sprite": "werewolf",
+        "complaint": "Ever since the full moon, I have been burning up, feeling achy all over, and my throat is so sore!"
+      },
+      "findings": {
+        "xray": {
+          "view": "normal",
+          "caption": "Bones look normal."
+        },
+        "stethoscope": {
+          "rhythm": "fast",
+          "bpm": 115,
+          "caption": "Heart is beating fast: 115 BPM."
+        },
+        "thermometer": {
+          "celsius": 39.4,
+          "caption": "Fever: 39.4 °C (above 38 °C)."
+        },
+        "microscope": {
+          "view": "infection",
+          "caption": "Lots of white blood cells — the body is fighting an infection."
+        }
+      },
+      "keyEvidence": ["thermometer", "microscope"],
+      "diagnosis": "fever-infection",
+      "distractors": ["iron-deficiency-anemia", "hypothermia"],
+      "fact": {
+        "text": "A fever (about 38 °C or higher) is one way the immune system fights infection. White blood cells multiply to attack germs, which is why their numbers rise when you are ill.",
+        "source": { "org": "TODO verify: NHS / MedlinePlus", "url": "TODO" },
+        "needsReview": true
+      }
+    },
+    {
+      "id": "frank-arrhythmia",
+      "patient": {
+        "name": "Franky",
+        "sprite": "frank",
+        "complaint": "Ever since the last lightning storm, my heart keeps skipping beats. It feels very strange in there!"
+      },
+      "findings": {
+        "xray": {
+          "view": "normal",
+          "caption": "Bones look normal."
+        },
+        "stethoscope": {
+          "rhythm": "irregular",
+          "bpm": 78,
+          "caption": "Heartbeat is irregular — the rhythm is uneven."
+        },
+        "thermometer": {
+          "celsius": 36.7,
+          "caption": "Normal temperature: 36.7 °C."
+        },
+        "microscope": {
+          "view": "normal",
+          "caption": "Blood cells look normal."
+        }
+      },
+      "keyEvidence": ["stethoscope"],
+      "diagnosis": "arrhythmia",
+      "distractors": ["fever-infection", "osteoporosis"],
+      "fact": {
+        "text": "The heart has its own natural pacemaker, the sinoatrial (SA) node, which sends electrical signals that set the beat. An ECG records those signals; an irregular pattern can mean the signals are not firing evenly.",
+        "source": { "org": "TODO verify: NHS / MedlinePlus", "url": "TODO" },
+        "needsReview": true
+      }
+    },
+    {
+      "id": "skeleton-osteoporosis",
+      "patient": {
+        "name": "Grandma Bonnie",
+        "sprite": "skeleton",
+        "complaint": "My bones have been feeling very fragile lately. I am worried one little bump could cause a break!"
+      },
+      "findings": {
+        "xray": {
+          "view": "porous",
+          "caption": "Bones look less dense and porous — not as solid as they should be.",
+          "region": { "x": 24, "y": 12, "r": 14 }
+        },
+        "stethoscope": {
+          "rhythm": "normal",
+          "bpm": 68,
+          "caption": "Normal heartbeat: 68 BPM."
+        },
+        "thermometer": {
+          "celsius": 36.6,
+          "caption": "Normal temperature: 36.6 °C."
+        },
+        "microscope": {
+          "view": "normal",
+          "caption": "Blood cells look normal."
+        }
+      },
+      "keyEvidence": ["xray"],
+      "diagnosis": "osteoporosis",
+      "distractors": ["bone-fracture", "arrhythmia"],
+      "fact": {
+        "text": "Bones are living tissue that is constantly rebuilt. In osteoporosis (bones that have become thin and porous), bone loses density and becomes more fragile. Calcium, vitamin D, and weight-bearing exercise help keep bones strong.",
+        "source": { "org": "TODO verify: NHS / MedlinePlus", "url": "TODO" },
+        "needsReview": true
+      }
+    },
+    {
+      "id": "ghost-hypothermia",
+      "patient": {
+        "name": "Boo",
+        "sprite": "ghost",
+        "complaint": "I cannot stop shivering! My whole body feels ice cold and I can barely move."
+      },
+      "findings": {
+        "xray": {
+          "view": "empty",
+          "caption": "Nothing to see — it is a ghost!"
+        },
+        "stethoscope": {
+          "rhythm": "slow",
+          "bpm": 48,
+          "caption": "Heart is beating slowly: 48 BPM."
+        },
+        "thermometer": {
+          "celsius": 34.2,
+          "caption": "Very low temperature: 34.2 °C (below 35 °C — hypothermia)."
+        },
+        "microscope": {
+          "view": "normal",
+          "caption": "Blood cells look normal."
+        }
+      },
+      "keyEvidence": ["thermometer"],
+      "diagnosis": "hypothermia",
+      "distractors": ["fever-infection", "arrhythmia"],
+      "fact": {
+        "text": "Hypothermia means the body temperature has dropped below 35 °C. The body shivers to make heat, and the heart rate slows as it gets colder. It is treated by warming the body gradually.",
+        "source": { "org": "TODO verify: NHS / MedlinePlus", "url": "TODO" },
+        "needsReview": true
+      },
+      "stretch": true
+    }
+  ]
+}
