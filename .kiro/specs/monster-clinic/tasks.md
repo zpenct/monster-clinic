@@ -2,7 +2,7 @@
 
 Tasks are ordered so the game is playable as early as possible. Tasks marked `*` are optional/stretch. Each task lists the requirements it satisfies.
 
-- [ ] 1. Set up the project
+- [x] 1. Set up the project
   - Create a Vite + TypeScript (strict) project with Phaser 3, ESLint, Prettier, Vitest, fast-check, zod and Playwright.
   - Add scripts: `dev`, `build`, `test`, `test:e2e`, `validate:cases`. Add `"prebuild": "npm run validate:cases"` so case validation runs automatically before every production build.
   - Add MIT `LICENSE`, `README.md`, and make sure `.kiro/` is committed and not in `.gitignore`.

@@ -23,7 +23,8 @@ inclusion: always
 
 ## Rendering rules
 
-- Base resolution 320×180. Scale only by whole numbers. Never use smoothing.
+- Base resolution 320×180. Scale only by whole numbers. Never smooth sprites.
+- The canvas renders at a whole multiple of 320×180 with the camera zoomed to match, so text stays sharp. Every scene calls `useBaseCamera(this)`, lays out with `BASE_SIZE` (not `this.scale`), creates text with `addText`, and reads pointer positions from `pointer.worldX` / `worldY`.
 - Patients are 48×48 sprites drawn at 2× inside the scene.
 - Use texture atlases or individual PNGs; no runtime image filtering.
 

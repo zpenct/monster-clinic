@@ -247,7 +247,7 @@ All art is original pixel art in the project palette (`.kiro/steering/art-and-au
 | ui-heart-full / ui-heart-empty | sprites/ui/heart_*.png | 9×8 | HUD hearts |
 | cover | (repo) docs/cover_1280x720.png | 1280×720 | Devpost/YouTube thumbnail: all patients in a row, title "MONSTER CLINIC", subtitle "NIGHT SHIFT" |
 
-Fonts: Press Start 2P (SIL OFL) for titles; a readable pixel font (e.g. "Pixelify Sans", OFL) for body. Include the font licence files.
+Fonts: Orbitron (SIL OFL) for the game name on the title screen only; Nunito (SIL OFL), a plain non-pixel sans-serif, for all other text. Sizes at base resolution: title 14 px, headings and HUD 9 px, body 8 px. Text boxes size themselves to their text. Include the font licence files.
 
 ## Audio Manifest
 

@@ -102,7 +102,7 @@ Every fact must be checked against a reputable source (e.g. NHS, MedlinePlus/NIH
 - **Look:** 8-bit pixel art, 320×180 base resolution scaled by whole numbers. Limited palette (see `design.md`). Halloween "cute-spooky", never gory.
 - **Mood:** a cosy clinic at midnight — moonlit window, hanging lamp, jars on shelves. Patients are funny, not frightening.
 - **Spooky as function:** the X-ray lens is a flashlight in the dark; a wrong diagnosis makes the lamp flicker and the patient turn greener; a cure stamps "CURED" with a jingle.
-- **Type:** Press Start 2P (OFL) for headings, a readable pixel font for body text, minimum 8 px at base resolution.
+- **Type:** a plain, non-pixel sans-serif (Nunito, OFL) for in-game text; Orbitron (OFL) for the game name; minimum 8 px at base resolution.
 
 ## 11. Audio direction
 
