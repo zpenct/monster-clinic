@@ -2,13 +2,13 @@
 
 v2 turns the game into the story "The Long Fog". Phase 0 lists v1 work that already exists in the repo: verify it and tick it, do not rebuild it. Tasks marked `*` are optional. Each task names the requirements it satisfies.
 
-- [ ] 0. Phase 0: verify existing v1 work (tick each item that exists and passes)
-  - [ ] 0.1 Project scaffold: Vite + TS strict + Phaser 3 pinned, ESLint, Prettier, Vitest, fast-check, zod, Playwright, MIT licence, `prebuild` runs `validate:cases`, `.kiro` committed.
-  - [ ] 0.2 Core v1 modules: seeded RNG, `scoreRules`/`cToF`, `ShiftManager` with unit tests.
-  - [ ] 0.3 v1 data: `cases.json` with top-level `diagnoses`, zod schema, `validate-cases` script, property tests.
+- [x] 0. Phase 0: verify existing v1 work (tick each item that exists and passes)
+  - [x] 0.1 Project scaffold: Vite + TS strict + Phaser 3 pinned, ESLint, Prettier, Vitest, fast-check, zod, Playwright, MIT licence, `prebuild` runs `validate:cases`, `.kiro` committed.
+  - [x] 0.2 Core v1 modules: seeded RNG, `scoreRules`/`cToF`, `ShiftManager` with unit tests.
+  - [x] 0.3 v1 data: `cases.json` with top-level `diagnoses`, zod schema, `validate-cases` script, property tests.
   - [ ] 0.4 Hooks: "Validate cases on save" (command, no absolute paths) and "medical accuracy review" (agent).
   - [ ] 0.5 Scenes from v1 tasks 5–6 (Preload, Title, Clinic skeleton) if built.
-  - [ ] 0.6 Run `npm run test` and `npm run build`; both pass before starting Phase 1.
+  - [x] 0.6 Run `npm run test` and `npm run build`; both pass before starting Phase 1.
 
 - [ ] 1. Migrate the foundation to v2
   - [ ] 1.1 Change base resolution to 640×360 in the Phaser config and update existing scenes' layout constants; keep whole-number scaling and `pixelArt: true`.
