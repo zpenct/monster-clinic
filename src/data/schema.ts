@@ -1,16 +1,15 @@
 /**
- * Task 3.1 — Zod schema for src/data/cases.json.
+ * Task 2.5 — Zod schema for src/data/cases.json.
  *
  * Validates:
- *  - top-level "diagnoses" array (id + label)
- *  - each case's fields, including all four findings, keyEvidence, distractors,
- *    fact text and source
- *  - cross-references: every diagnosis/distractor id must exist in "diagnoses"
- *  - distractors must not equal the correct diagnosis or each other
- *  - at least one keyEvidence entry per case
- *  - source URL: TODO is a warning in dev, hard error in production
+ *  - v2 case structure with questions and findings containing clues
+ *  - each case has 3 questions and 4 findings (xray, stethoscope, thermometer, microscope)
+ *  - each question and finding may have a clue with supports list
+ *  - distractors and diagnosis ids
+ *  - fact text and source
+ *  - source URL: TODO is legal; validate-cases handles full URL check
  *
- * Requirements: 11.1, 11.2
+ * Requirements: 10.2–10.7
  */
 
 import { z } from 'zod';
@@ -21,8 +20,9 @@ export const ToolIdSchema = z.enum(['xray', 'stethoscope', 'thermometer', 'micro
 export const RhythmSchema = z.enum(['normal', 'fast', 'slow', 'irregular']);
 export const BloodViewSchema = z.enum(['normal', 'anemia', 'infection']);
 export const XrayViewSchema = z.enum(['normal', 'fracture', 'porous', 'empty']);
+export const PinTypeSchema = z.enum(['fever', 'bone', 'cold', 'other']);
 
-// ─── Region (sprite-local px, stored in the 48×48 coordinate space) ─────────
+// ─── Region (map-local px) ───────────────────────────────────────────────────
 
 export const RegionSchema = z.object({
   x: z.number(),
@@ -30,28 +30,51 @@ export const RegionSchema = z.object({
   r: z.number().positive(),
 });
 
+// ─── Clue ────────────────────────────────────────────────────────────────────
+
+export const ClueSchema = z.object({
+  id: z.string().min(1),
+  text: z.string().min(1),
+  source: z.union([z.literal('talk'), ToolIdSchema]),
+  supports: z.array(z.string()).default([]),
+});
+
+// ─── Question ────────────────────────────────────────────────────────────────
+
+export const QuestionSchema = z.object({
+  id: z.string().min(1),
+  text: z.string().min(1),
+  answer: z.string().min(1),
+  clue: ClueSchema.optional(),
+});
+
 // ─── Findings ────────────────────────────────────────────────────────────────
 
 export const XrayFindingSchema = z.object({
   view: XrayViewSchema,
+  film: z.string().min(1),
   caption: z.string().min(1),
   region: RegionSchema.optional(),
+  clue: ClueSchema,
 });
 
 export const StethoscopeFindingSchema = z.object({
   rhythm: RhythmSchema,
   bpm: z.number().int().positive(),
   caption: z.string().min(1),
+  clue: ClueSchema,
 });
 
 export const ThermometerFindingSchema = z.object({
   celsius: z.number(),
   caption: z.string().min(1),
+  clue: ClueSchema,
 });
 
 export const MicroscopeFindingSchema = z.object({
   view: BloodViewSchema,
   caption: z.string().min(1),
+  clue: ClueSchema,
 });
 
 export const FindingsSchema = z.object({
@@ -65,13 +88,21 @@ export const FindingsSchema = z.object({
 
 export const SourceSchema = z.object({
   org: z.string().min(1),
-  url: z.string().min(1), // "TODO" is legal here; validate-cases handles the URL check
+  url: z.string().min(1),
 });
 
 export const FactSchema = z.object({
   text: z.string().min(1).max(500),
   source: SourceSchema,
   needsReview: z.boolean().optional(),
+});
+
+// ─── Pin (town map) ──────────────────────────────────────────────────────────
+
+export const PinSchema = z.object({
+  type: PinTypeSchema,
+  x: z.number(),
+  y: z.number(),
 });
 
 // ─── Diagnosis definition (top-level list) ───────────────────────────────────
@@ -81,29 +112,43 @@ export const DiagnosisDefSchema = z.object({
   label: z.string().min(1),
 });
 
+// ─── Patient info ────────────────────────────────────────────────────────────
+
+export const PatientSchema = z.object({
+  name: z.string().min(1),
+  species: z.string().min(1),
+  sprite: z.string().min(1),
+  place: z.string().min(1),
+  complaint: z.string().min(1),
+});
+
 // ─── Case ────────────────────────────────────────────────────────────────────
 
 export const CaseSchema = z.object({
   id: z.string().min(1),
-  patient: z.object({
-    name: z.string().min(1),
-    sprite: z.string().min(1),
-    complaint: z.string().min(1),
-  }),
+  patient: PatientSchema,
+  questions: z.tuple([QuestionSchema, QuestionSchema, QuestionSchema]),
   findings: FindingsSchema,
-  keyEvidence: z.array(ToolIdSchema).min(1),
-  diagnosis: z.string().min(1),         // id; cross-ref checked by validate-cases
-  distractors: z.tuple([z.string(), z.string()]),  // ids; cross-ref checked
+  diagnosis: z.string().min(1),
+  distractors: z.tuple([z.string(), z.string()]),
+  worse: z.string().min(1),
   fact: FactSchema,
+  pin: PinSchema,
   stretch: z.boolean().optional(),
 });
 
 // ─── Top-level document ──────────────────────────────────────────────────────
 
-export const CasesDocSchema = z.object({
-  diagnoses: z.array(DiagnosisDefSchema).min(1),
-  cases: z.array(CaseSchema).min(1),
-});
+export const CasesArraySchema = z.array(CaseSchema).min(1);
+
+export const CasesDocSchema = z.union([
+  z.array(CaseSchema).min(1), // cases.json as array
+  z.object({
+    // or as a document with diagnoses
+    diagnoses: z.array(DiagnosisDefSchema).min(1),
+    cases: z.array(CaseSchema).min(1),
+  }),
+]);
 
 // Inferred TypeScript types (mirror src/core/types.ts; kept in sync here)
 export type CasesDoc = z.infer<typeof CasesDocSchema>;

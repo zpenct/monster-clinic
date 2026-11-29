@@ -1,14 +1,14 @@
 /**
- * Sharp text on a 320×180 layout.
+ * Sharp text on a 640×360 layout.
  *
- * Scenes are laid out in base units (320×180), but the canvas is rendered at a
+ * Scenes are laid out in base units (640×360), but the canvas is rendered at a
  * whole multiple of that size and the camera is zoomed by the same factor.
  * Pixel art stays blocky; text is rasterised at screen resolution, so a normal
  * (non-pixel) font stays smooth and readable at small sizes.
  */
 import Phaser from 'phaser';
 
-export const BASE_SIZE = { width: 320, height: 180 } as const;
+export const BASE_SIZE = { width: 640, height: 360 } as const;
 
 let factor = 1;
 

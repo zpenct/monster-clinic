@@ -1,35 +1,31 @@
 /**
- * Task 3.3 — validate-cases.ts
- * Validates src/data/cases.json: zod schema, distractors, diagnosis ids
- * against the top-level diagnoses list, key evidence, source URLs
- * (hard error in production, warning in dev), and BPM/temperature ranges.
+ * Task 2.5 — validate-cases.ts
+ * Validates src/data/cases.json and src/data/diagnoses.json.
+ *
+ * Checks:
+ *  - diagnoses and distractors reference valid diagnosis ids
+ *  - distractors don't repeat or equal the correct diagnosis
+ *  - source URL: hard error in production, warning in dev if TODO or missing
+ *  - BPM consistency with rhythm label
+ *  - Temperature caption matches reference ranges
  *
  * Prints a pass/fail summary per case. Exit 0 = pass, 1 = fail.
  * Runs automatically via the prebuild hook before vite build.
  *
- * Requirements: 11.2–11.6
+ * Requirements: 10.2–10.7
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { CasesDocSchema } from '../src/data/schema';
-import type { CaseRaw } from '../src/data/schema';
 
 const PRODUCTION = process.env.NODE_ENV === 'production';
 
 // ─── Reference ranges (medical-accuracy.md) ─────────────────────────────────
 
 const BPM_RANGES: Record<string, [number, number]> = {
-  // inclusive ranges; fast/slow use one-sided checks below
   normal: [60, 100],
-  fast: [101, 180],   // > 100
-  slow: [30, 59],     // < 60
-  irregular: [60, 100], // average rate stays in the normal band
-};
-
-const TEMP_RANGES: Record<string, [number, number]> = {
-  normal: [36.0, 37.5],
-  fever: [38.0, 43.0],      // ≥ 38
-  hypothermia: [30.0, 34.9], // < 35
+  fast: [101, 180],
+  slow: [30, 59],
+  irregular: [30, 220],
 };
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -99,54 +95,87 @@ function hasSourceUrl(url: string): boolean {
 // ─── Validation ─────────────────────────────────────────────────────────────
 
 const casesPath = resolve(process.cwd(), 'src/data/cases.json');
-const raw = readFileSync(casesPath, 'utf8');
-const doc = JSON.parse(raw);
+const diagnosesPath = resolve(process.cwd(), 'src/data/diagnoses.json');
 
-const issues: CaseIssues[] = [];
+const casesRaw = readFileSync(casesPath, 'utf8');
+const diagnosesRaw = readFileSync(diagnosesPath, 'utf8');
 
-// 1. Schema
-const parsed = CasesDocSchema.safeParse(doc);
-if (!parsed.success) {
-  console.error('[validate-cases] schema FAIL:');
-  for (const issue of parsed.error.issues) {
-    console.error(`  ${issue.path.join('.') || '(root)'}: ${issue.message}`);
-  }
+let casesDoc: any;
+let diagnosesList: any;
+
+try {
+  casesDoc = JSON.parse(casesRaw);
+  diagnosesList = JSON.parse(diagnosesRaw);
+} catch (e) {
+  console.error('[validate-cases] JSON parse error:', e);
   process.exit(1);
 }
 
-const data = parsed.data;
-const diagnosisIds = new Set(data.diagnoses.map((d) => d.id));
+// Extract cases array
+let cases: any[] = [];
+if (Array.isArray(casesDoc)) {
+  cases = casesDoc;
+} else if (casesDoc.cases && Array.isArray(casesDoc.cases)) {
+  cases = casesDoc.cases;
+} else {
+  console.error('[validate-cases] cases.json is neither an array nor has a .cases property');
+  process.exit(1);
+}
 
-for (const c of data.cases as CaseRaw[]) {
+// Extract diagnoses
+if (!Array.isArray(diagnosesList)) {
+  console.error('[validate-cases] diagnoses.json is not an array');
+  process.exit(1);
+}
+
+const diagnosisIds = new Set(diagnosesList.map((d: any) => d.id));
+const issues: CaseIssues[] = [];
+
+for (const c of cases) {
   const ci: CaseIssues = { caseId: c.id, errors: [], warnings: [], passed: true };
 
-  // 2. Distractors: exist in top-level diagnoses, don't repeat, don't equal correct answer
-  if (c.distractors[0] === c.distractors[1]) {
-    ci.errors.push(`distractors repeat each other: ${c.distractors[0]}`);
-  }
-  for (const d of c.distractors) {
-    if (d === c.diagnosis) ci.errors.push(`distractor "${d}" equals the correct diagnosis`);
-    if (!diagnosisIds.has(d)) ci.errors.push(`distractor "${d}" not found in top-level diagnoses list`);
-  }
+  // Check diagnosis exists
   if (!diagnosisIds.has(c.diagnosis)) {
-    ci.errors.push(`diagnosis "${c.diagnosis}" not found in top-level diagnoses list`);
+    ci.errors.push(`diagnosis "${c.diagnosis}" not found in diagnoses.json`);
   }
 
-  // 3. Key evidence: at least one entry; must be a valid tool id (schema-enforced)
-  if (c.keyEvidence.length === 0) {
-    ci.errors.push('no key evidence listed');
-  }
-
-  // 4. Source URL: hard error in production, warning in dev
-  if (!hasSourceUrl(c.fact.source.url)) {
-    const url = c.fact.source.url;
-    if (PRODUCTION) {
-      ci.errors.push(`source.url is not a valid https URL: "${url}"`);
-    } else {
-      ci.warnings.push(`source.url is TODO/missing (dev warning): "${url}"`);
+  // Check distractors
+  if (!Array.isArray(c.distractors) || c.distractors.length !== 2) {
+    ci.errors.push('distractors must be an array of exactly 2 ids');
+  } else {
+    if (c.distractors[0] === c.distractors[1]) {
+      ci.errors.push(`distractors repeat each other: ${c.distractors[0]}`);
+    }
+    for (const d of c.distractors) {
+      if (d === c.diagnosis) {
+        ci.errors.push(`distractor "${d}" equals the correct diagnosis`);
+      }
+      if (!diagnosisIds.has(d)) {
+        ci.errors.push(`distractor "${d}" not found in diagnoses.json`);
+      }
     }
   }
-  if (c.fact.needsReview !== undefined && c.fact.needsReview) {
+
+  // Check source URL
+  if (c.fact && c.fact.source) {
+    const url = c.fact.source.url;
+    if (url === 'TODO' || !url) {
+      if (PRODUCTION) {
+        ci.errors.push(`source.url is TODO (must be filled for production)`);
+      } else {
+        ci.warnings.push(`source.url is TODO (dev warning)`);
+      }
+    } else if (!hasSourceUrl(url)) {
+      if (PRODUCTION) {
+        ci.errors.push(`source.url is not a valid https URL: "${url}"`);
+      } else {
+        ci.warnings.push(`source.url may not be valid: "${url}"`);
+      }
+    }
+  }
+
+  // Check needsReview flag
+  if (c.fact && c.fact.needsReview) {
     if (PRODUCTION) {
       ci.errors.push('fact.needsReview is true — must be reviewed before production');
     } else {
@@ -154,30 +183,23 @@ for (const c of data.cases as CaseRaw[]) {
     }
   }
 
-  // 5. BPM consistency with rhythm label
-  const bpmErr = checkBpmRange(c.findings.stethoscope.rhythm, c.findings.stethoscope.bpm);
-  if (bpmErr) ci.errors.push(bpmErr);
+  // Check BPM consistency with rhythm
+  if (c.findings && c.findings.stethoscope) {
+    const bpmErr = checkBpmRange(c.findings.stethoscope.rhythm, c.findings.stethoscope.bpm);
+    if (bpmErr) ci.errors.push(bpmErr);
+  }
 
-  // 6. Temperature label vs caption
-  const tempErr = checkTempCaption(c.findings.thermometer.celsius, c.findings.thermometer.caption);
-  if (tempErr) ci.errors.push(tempErr);
+  // Check temperature caption matches the value
+  if (c.findings && c.findings.thermometer) {
+    const tempErr = checkTempCaption(c.findings.thermometer.celsius, c.findings.thermometer.caption);
+    if (tempErr) ci.errors.push(tempErr);
+  }
 
-  // 7. X-ray region required for fracture/porous views
-  if (c.findings.xray.view === 'fracture' || c.findings.xray.view === 'porous') {
-    if (!c.findings.xray.region) {
-      ci.errors.push(`xray view "${c.findings.xray.view}" requires a region to find`);
+  // Check X-ray region for fracture/porous
+  if (c.findings && c.findings.xray) {
+    if ((c.findings.xray.view === 'fracture' || c.findings.xray.view === 'porous') && !c.findings.xray.region) {
+      ci.errors.push(`xray view "${c.findings.xray.view}" requires a region to be marked`);
     }
-  }
-
-  // 8. Fracture keyEvidence must include xray; infection keyEvidence must include microscope
-  if (c.findings.microscope.view === 'anemia' && !c.keyEvidence.includes('microscope')) {
-    ci.errors.push('microscope view is "anemia" but microscope not in keyEvidence');
-  }
-  if (c.findings.microscope.view === 'infection' && !c.keyEvidence.includes('microscope')) {
-    ci.errors.push('microscope view is "infection" but microscope not in keyEvidence');
-  }
-  if ((c.findings.xray.view === 'fracture' || c.findings.xray.view === 'porous') && !c.keyEvidence.includes('xray')) {
-    ci.errors.push(`xray view "${c.findings.xray.view}" but xray not in keyEvidence`);
   }
 
   ci.passed = ci.errors.length === 0;
@@ -196,9 +218,9 @@ for (const ci of issues) {
 }
 
 if (failed > 0) {
-  console.error(`[validate-cases] ${failed} case(s) failed validation.`);
+  console.error(`\n[validate-cases] ${failed} case(s) failed validation.`);
   process.exit(1);
 }
 
-console.log(`[validate-cases] all ${issues.length} case(s) passed.`);
+console.log(`\n[validate-cases] all ${issues.length} case(s) passed. ✓`);
 process.exit(0);

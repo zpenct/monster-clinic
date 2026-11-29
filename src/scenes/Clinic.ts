@@ -26,27 +26,27 @@ import type { Case, DiagnosisDef, ToolId } from '../core/types';
 
 // ── Layout constants (base units) ────────────────────────────────────────────
 
-const HUD_Y        = 7;    // vertical centre of HUD text
+const HUD_Y        = 12;    // vertical centre of HUD text
 
-const PATIENT_X    = 120;  // centre X
-const PATIENT_Y    = 62;   // centre Y (in main area)
-const PATIENT_SCL  = 2;
+const PATIENT_X    = 160;   // centre X
+const PATIENT_Y    = 124;   // centre Y (in main area)
+const PATIENT_SCL  = 1;
 
 // Notes panel: anchored top right, sized to its text
-const NOTES_RIGHT  = 316;
-const NOTES_TOP    = 15;
-const NOTES_MAX_W  = 128;
-const NOTES_PAD    = 6;
+const NOTES_RIGHT  = 632;
+const NOTES_TOP    = 30;
+const NOTES_MAX_W  = 240;
+const NOTES_PAD    = 12;
 
 // Dialog: above the tool tray, sized to its text
-const DIALOG_BOTTOM = 153;
-const DIALOG_MAX_W  = 312;
+const DIALOG_BOTTOM = 306;
+const DIALOG_MAX_W  = 600;
 
 // Tool tray: bottom row
-const TRAY_Y       = 167;
-const TRAY_X       = 92;
-const CHART_X      = 294;
-const CHART_Y      = 167;
+const TRAY_Y       = 334;
+const TRAY_X       = 184;
+const CHART_X      = 588;
+const CHART_Y      = 334;
 
 interface ClinicInitData { seed?: number }
 
@@ -95,9 +95,9 @@ export class Clinic extends Phaser.Scene {
       bg.fillStyle(COLORS.night1, 1);
       bg.fillRect(0, 0, width, height);
       bg.fillStyle(COLORS.ink, 1);
-      bg.fillRect(0, 165, width, 15);
+      bg.fillRect(0, 330, width, 30);
       bg.fillStyle(0xffd23f, 0.06);
-      bg.fillTriangle(PATIENT_X, 16, PATIENT_X - 55, 165, PATIENT_X + 55, 165);
+      bg.fillTriangle(PATIENT_X, 32, PATIENT_X - 110, 330, PATIENT_X + 110, 330);
     }
   }
 
@@ -194,7 +194,7 @@ export class Clinic extends Phaser.Scene {
   private buildToolTray(): void {
     const deskBg = this.add.graphics();
     deskBg.fillStyle(COLORS.ink, 0.7);
-    deskBg.fillRect(0, 155, BASE_SIZE.width, 25);
+    deskBg.fillRect(0, 310, BASE_SIZE.width, 50);
 
     this.toolTray = new ToolTray(this, TRAY_X, TRAY_Y, (t) => this.onToolSelected(t));
     createChartButton(this, CHART_X, CHART_Y, () => this.openDiagnosisChart());

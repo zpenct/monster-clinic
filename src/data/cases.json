@@ -1,225 +1,592 @@
-{
-  "diagnoses": [
-    { "id": "iron-deficiency-anemia", "label": "Iron-deficiency anemia" },
-    { "id": "bone-fracture",          "label": "Bone fracture" },
-    { "id": "fever-infection",        "label": "Fever from an infection" },
-    { "id": "arrhythmia",             "label": "Irregular heartbeat (arrhythmia)" },
-    { "id": "osteoporosis",           "label": "Osteoporosis" },
-    { "id": "hypothermia",            "label": "Hypothermia" }
-  ],
-  "cases": [
-    {
-      "id": "vampire-anemia",
-      "patient": {
-        "name": "Count Pallor",
-        "sprite": "vampire",
-        "complaint": "I am always tired, even at midnight. I get out of breath on the castle stairs, and I look paler than usual!"
-      },
-      "findings": {
-        "xray": {
-          "view": "normal",
-          "caption": "Bones look normal."
-        },
-        "stethoscope": {
-          "rhythm": "fast",
-          "bpm": 110,
-          "caption": "Heart is beating fast: 110 BPM."
-        },
-        "thermometer": {
-          "celsius": 36.8,
-          "caption": "Normal temperature: 36.8 °C."
-        },
-        "microscope": {
-          "view": "anemia",
-          "caption": "Fewer red cells, and they look small and pale."
+[
+  {
+    "id": "vampire-anemia",
+    "patient": {
+      "name": "Count Pallor",
+      "species": "vampire",
+      "sprite": "vampire",
+      "place": "castle-hill",
+      "complaint": "Forgive the hour, Doctor. I climb the castle stairs and my heart pounds like a drum. And look at me: paler than a fog-ghost."
+    },
+    "questions": [
+      {
+        "id": "vampire-anemia:diet",
+        "text": "What have you been eating lately?",
+        "answer": "The night market closed when the fog came. I have lived on mushroom broth for weeks.",
+        "clue": {
+          "id": "vampire-anemia:diet",
+          "text": "No market food for weeks",
+          "source": "talk",
+          "supports": ["iron-deficiency-anemia"]
         }
       },
-      "keyEvidence": ["microscope", "stethoscope"],
-      "diagnosis": "iron-deficiency-anemia",
-      "distractors": ["hypothermia", "arrhythmia"],
-      "fact": {
-        "text": "Red blood cells use hemoglobin, which needs iron, to carry oxygen. With too little iron, red cells become small and pale, so the heart beats faster to deliver enough oxygen.",
-        "source": { "org": "TODO verify: MedlinePlus / NHS", "url": "TODO" },
-        "needsReview": true
+      {
+        "id": "vampire-anemia:onset",
+        "text": "When did this start?",
+        "answer": "Around the time the fog rolled in. Forty nights ago.",
+        "clue": {
+          "id": "vampire-anemia:onset",
+          "text": "Started when the fog arrived",
+          "source": "talk",
+          "supports": []
+        }
+      },
+      {
+        "id": "vampire-anemia:temp",
+        "text": "Do you feel hot or cold?",
+        "answer": "Neither. Just drained, like an empty goblet.",
+        "clue": {
+          "id": "vampire-anemia:temp",
+          "text": "Feels neither hot nor cold",
+          "source": "talk",
+          "supports": []
+        }
+      }
+    ],
+    "findings": {
+      "xray": {
+        "view": "normal",
+        "film": "xray-vampire-anemia",
+        "caption": "Bones look normal.",
+        "clue": {
+          "id": "vampire-anemia:xray",
+          "text": "X-ray: bones look normal",
+          "source": "xray",
+          "supports": []
+        }
+      },
+      "stethoscope": {
+        "rhythm": "fast",
+        "bpm": 110,
+        "caption": "Heart 110 BPM: fast but steady.",
+        "clue": {
+          "id": "vampire-anemia:stethoscope",
+          "text": "Fast heart: 110 BPM",
+          "source": "stethoscope",
+          "supports": ["iron-deficiency-anemia"]
+        }
+      },
+      "thermometer": {
+        "celsius": 36.8,
+        "caption": "Normal temperature.",
+        "clue": {
+          "id": "vampire-anemia:thermometer",
+          "text": "Temperature normal: 36.8 °C",
+          "source": "thermometer",
+          "supports": []
+        }
+      },
+      "microscope": {
+        "view": "anemia",
+        "caption": "Red cells look small and pale.",
+        "clue": {
+          "id": "vampire-anemia:microscope",
+          "text": "Red cells small and pale",
+          "source": "microscope",
+          "supports": ["iron-deficiency-anemia"]
+        }
       }
     },
-    {
-      "id": "mummy-fracture",
-      "patient": {
-        "name": "Ramses",
-        "sprite": "mummy",
-        "complaint": "I fell out of my sarcophagus and my arm really hurts. Can you check if anything is broken?"
-      },
-      "findings": {
-        "xray": {
-          "view": "fracture",
-          "caption": "There is a gap and offset in the upper-arm bone — a fracture.",
-          "region": { "x": 20, "y": 10, "r": 10 }
-        },
-        "stethoscope": {
-          "rhythm": "normal",
-          "bpm": 72,
-          "caption": "Normal heartbeat: 72 BPM."
-        },
-        "thermometer": {
-          "celsius": 36.9,
-          "caption": "Normal temperature: 36.9 °C."
-        },
-        "microscope": {
-          "view": "normal",
-          "caption": "Blood cells look normal."
+    "diagnosis": "iron-deficiency-anemia",
+    "distractors": ["hypothermia", "arrhythmia"],
+    "worse": "Count Pallor sways and sits down hard. 'Was that... really it, Doctor?'",
+    "fact": {
+      "text": "Red blood cells use hemoglobin, which needs iron, to carry oxygen. With too little iron, red cells become small and pale, so the heart beats faster to deliver enough oxygen.",
+      "source": { "org": "TODO", "url": "TODO" },
+      "needsReview": true
+    },
+    "pin": { "type": "other", "x": 76, "y": 70 }
+  },
+  {
+    "id": "mummy-fracture",
+    "patient": {
+      "name": "Ramses",
+      "species": "mummy",
+      "sprite": "mummy",
+      "place": "old-tombs",
+      "complaint": "I tripped on a loose stone in the fog and fell out of my sarcophagus. My left arm hurts when I lift it."
+    },
+    "questions": [
+      {
+        "id": "mummy-fracture:where",
+        "text": "Where exactly does it hurt?",
+        "answer": "Here, halfway between my shoulder and my elbow. It is swollen under the bandages.",
+        "clue": {
+          "id": "mummy-fracture:where",
+          "text": "Swollen, painful upper arm",
+          "source": "talk",
+          "supports": ["bone-fracture"]
         }
       },
-      "keyEvidence": ["xray"],
-      "diagnosis": "bone-fracture",
-      "distractors": ["osteoporosis", "iron-deficiency-anemia"],
-      "fact": {
-        "text": "An X-ray shows bones because they absorb more X-rays than soft tissue. A broken bone heals by forming a callus of new bone tissue; a cast or sling keeps the ends still while it heals.",
-        "source": { "org": "TODO verify: NHS / MedlinePlus", "url": "TODO" },
-        "needsReview": true
+      {
+        "id": "mummy-fracture:sound",
+        "text": "Did you hear anything when you fell?",
+        "answer": "A crack, like a dry twig.",
+        "clue": {
+          "id": "mummy-fracture:sound",
+          "text": "Heard a crack when he fell",
+          "source": "talk",
+          "supports": ["bone-fracture"]
+        }
+      },
+      {
+        "id": "mummy-fracture:weak",
+        "text": "Have your bones felt weak before?",
+        "answer": "Never. Three thousand years and not one complaint.",
+        "clue": {
+          "id": "mummy-fracture:weak",
+          "text": "Bones never felt weak before",
+          "source": "talk",
+          "supports": []
+        }
+      }
+    ],
+    "findings": {
+      "xray": {
+        "view": "fracture",
+        "film": "xray-mummy-fracture",
+        "caption": "A gap in the upper-arm bone.",
+        "region": { "x": 96, "y": 64, "r": 20 },
+        "clue": {
+          "id": "mummy-fracture:xray",
+          "text": "Gap in the upper-arm bone on X-ray",
+          "source": "xray",
+          "supports": ["bone-fracture"]
+        }
+      },
+      "stethoscope": {
+        "rhythm": "normal",
+        "bpm": 72,
+        "caption": "Normal heartbeat: 72 BPM.",
+        "clue": {
+          "id": "mummy-fracture:stethoscope",
+          "text": "Normal heart: 72 BPM",
+          "source": "stethoscope",
+          "supports": []
+        }
+      },
+      "thermometer": {
+        "celsius": 36.9,
+        "caption": "Normal temperature.",
+        "clue": {
+          "id": "mummy-fracture:thermometer",
+          "text": "Temperature normal: 36.9 °C",
+          "source": "thermometer",
+          "supports": []
+        }
+      },
+      "microscope": {
+        "view": "normal",
+        "caption": "Red cells look normal.",
+        "clue": {
+          "id": "mummy-fracture:microscope",
+          "text": "Blood cells normal",
+          "source": "microscope",
+          "supports": []
+        }
       }
     },
-    {
-      "id": "werewolf-fever",
-      "patient": {
-        "name": "Lupe",
-        "sprite": "werewolf",
-        "complaint": "Ever since the full moon, I have been burning up, feeling achy all over, and my throat is so sore!"
-      },
-      "findings": {
-        "xray": {
-          "view": "normal",
-          "caption": "Bones look normal."
-        },
-        "stethoscope": {
-          "rhythm": "fast",
-          "bpm": 115,
-          "caption": "Heart is beating fast: 115 BPM."
-        },
-        "thermometer": {
-          "celsius": 39.4,
-          "caption": "Fever: 39.4 °C (above 38 °C)."
-        },
-        "microscope": {
-          "view": "infection",
-          "caption": "Lots of white blood cells — the body is fighting an infection."
+    "diagnosis": "bone-fracture",
+    "distractors": ["osteoporosis", "arrhythmia"],
+    "worse": "Ramses tries to lift his arm and yelps. Bandages unravel everywhere.",
+    "fact": {
+      "text": "An X-ray shows bones because they absorb more X-rays than soft tissue. A broken bone heals by growing new bone across the gap, and a sling or cast keeps the ends still while it heals.",
+      "source": { "org": "TODO", "url": "TODO" },
+      "needsReview": true
+    },
+    "pin": { "type": "bone", "x": 126, "y": 206 }
+  },
+  {
+    "id": "werewolf-fever",
+    "patient": {
+      "name": "Lupe",
+      "species": "werewolf",
+      "sprite": "werewolf",
+      "place": "well-lane",
+      "complaint": "Doctor, I am burning up. My whole body aches and I can't stop panting."
+    },
+    "questions": [
+      {
+        "id": "werewolf-fever:water",
+        "text": "Where do you get your water?",
+        "answer": "From the Old Well, like everyone on Well Lane.",
+        "clue": {
+          "id": "werewolf-fever:water",
+          "text": "Drinks from the Old Well",
+          "source": "talk",
+          "supports": []
         }
       },
-      "keyEvidence": ["thermometer", "microscope"],
-      "diagnosis": "fever-infection",
-      "distractors": ["iron-deficiency-anemia", "hypothermia"],
-      "fact": {
-        "text": "A fever (about 38 °C or higher) is one way the immune system fights infection. White blood cells multiply to attack germs, which is why their numbers rise when you are ill.",
-        "source": { "org": "TODO verify: NHS / MedlinePlus", "url": "TODO" },
-        "needsReview": true
+      {
+        "id": "werewolf-fever:others",
+        "text": "Is anyone else sick?",
+        "answer": "My neighbour has the same fever. And the troll across the lane.",
+        "clue": {
+          "id": "werewolf-fever:others",
+          "text": "Neighbours have the same fever",
+          "source": "talk",
+          "supports": ["fever-infection"]
+        }
+      },
+      {
+        "id": "werewolf-fever:cold",
+        "text": "Have you been out in the cold fog?",
+        "answer": "No. I have been in bed under three blankets.",
+        "clue": {
+          "id": "werewolf-fever:cold",
+          "text": "Has stayed warm indoors",
+          "source": "talk",
+          "supports": []
+        }
+      }
+    ],
+    "findings": {
+      "xray": {
+        "view": "normal",
+        "film": "xray-werewolf-fever",
+        "caption": "Bones look normal.",
+        "clue": {
+          "id": "werewolf-fever:xray",
+          "text": "X-ray: bones look normal",
+          "source": "xray",
+          "supports": []
+        }
+      },
+      "stethoscope": {
+        "rhythm": "fast",
+        "bpm": 115,
+        "caption": "Heart 115 BPM: fast.",
+        "clue": {
+          "id": "werewolf-fever:stethoscope",
+          "text": "Fast heart: 115 BPM",
+          "source": "stethoscope",
+          "supports": ["fever-infection"]
+        }
+      },
+      "thermometer": {
+        "celsius": 39.4,
+        "caption": "39.4 °C: fever.",
+        "clue": {
+          "id": "werewolf-fever:thermometer",
+          "text": "Fever: 39.4 °C",
+          "source": "thermometer",
+          "supports": ["fever-infection"]
+        }
+      },
+      "microscope": {
+        "view": "infection",
+        "caption": "Many white blood cells.",
+        "clue": {
+          "id": "werewolf-fever:microscope",
+          "text": "Many white blood cells",
+          "source": "microscope",
+          "supports": ["fever-infection"]
+        }
       }
     },
-    {
-      "id": "frank-arrhythmia",
-      "patient": {
-        "name": "Franky",
-        "sprite": "frank",
-        "complaint": "Ever since the last lightning storm, my heart keeps skipping beats. It feels very strange in there!"
-      },
-      "findings": {
-        "xray": {
-          "view": "normal",
-          "caption": "Bones look normal."
-        },
-        "stethoscope": {
-          "rhythm": "irregular",
-          "bpm": 78,
-          "caption": "Heartbeat is irregular — the rhythm is uneven."
-        },
-        "thermometer": {
-          "celsius": 36.7,
-          "caption": "Normal temperature: 36.7 °C."
-        },
-        "microscope": {
-          "view": "normal",
-          "caption": "Blood cells look normal."
+    "diagnosis": "fever-infection",
+    "distractors": ["hypothermia", "iron-deficiency-anemia"],
+    "worse": "Lupe's fur stands on end and steam rises off her ears.",
+    "fact": {
+      "text": "A fever, about 38 °C or higher, is one way the body fights an infection. White blood cells multiply to attack the germs, and the heart beats faster when body temperature rises.",
+      "source": { "org": "TODO", "url": "TODO" },
+      "needsReview": true
+    },
+    "pin": { "type": "fever", "x": 376, "y": 268 }
+  },
+  {
+    "id": "skeleton-osteoporosis",
+    "patient": {
+      "name": "Grandma Bonnie",
+      "species": "skeleton",
+      "sprite": "skeleton",
+      "place": "graveyard",
+      "complaint": "My bones feel brittle, dear. I bumped the gate yesterday and my wrist ached all night."
+    },
+    "questions": [
+      {
+        "id": "skeleton-osteoporosis:sun",
+        "text": "When were you last out in the sunshine?",
+        "answer": "Sunshine? Not since the fog came. Forty nights indoors with my knitting.",
+        "clue": {
+          "id": "skeleton-osteoporosis:sun",
+          "text": "No sunlight for forty nights",
+          "source": "talk",
+          "supports": ["osteoporosis"]
         }
       },
-      "keyEvidence": ["stethoscope"],
-      "diagnosis": "arrhythmia",
-      "distractors": ["fever-infection", "osteoporosis"],
-      "fact": {
-        "text": "The heart has its own natural pacemaker, the sinoatrial (SA) node, which sends electrical signals that set the beat. An ECG records those signals; an irregular pattern can mean the signals are not firing evenly.",
-        "source": { "org": "TODO verify: NHS / MedlinePlus", "url": "TODO" },
-        "needsReview": true
+      {
+        "id": "skeleton-osteoporosis:diet",
+        "text": "What do you eat these days?",
+        "answer": "Tea and toast. I can't get milk since the market closed.",
+        "clue": {
+          "id": "skeleton-osteoporosis:diet",
+          "text": "Little milk or calcium lately",
+          "source": "talk",
+          "supports": ["osteoporosis"]
+        }
+      },
+      {
+        "id": "skeleton-osteoporosis:heart",
+        "text": "Does your heart ever race?",
+        "answer": "No, dear. It ticks along like an old clock.",
+        "clue": {
+          "id": "skeleton-osteoporosis:heart",
+          "text": "Heart feels steady",
+          "source": "talk",
+          "supports": []
+        }
+      }
+    ],
+    "findings": {
+      "xray": {
+        "view": "porous",
+        "film": "xray-skeleton-osteoporosis",
+        "caption": "Bones look thin and porous.",
+        "region": { "x": 96, "y": 64, "r": 24 },
+        "clue": {
+          "id": "skeleton-osteoporosis:xray",
+          "text": "Bones thin and porous on X-ray",
+          "source": "xray",
+          "supports": ["osteoporosis"]
+        }
+      },
+      "stethoscope": {
+        "rhythm": "normal",
+        "bpm": 68,
+        "caption": "Normal heartbeat: 68 BPM.",
+        "clue": {
+          "id": "skeleton-osteoporosis:stethoscope",
+          "text": "Normal heart: 68 BPM",
+          "source": "stethoscope",
+          "supports": []
+        }
+      },
+      "thermometer": {
+        "celsius": 36.6,
+        "caption": "Normal temperature.",
+        "clue": {
+          "id": "skeleton-osteoporosis:thermometer",
+          "text": "Temperature normal: 36.6 °C",
+          "source": "thermometer",
+          "supports": []
+        }
+      },
+      "microscope": {
+        "view": "normal",
+        "caption": "Red cells look normal.",
+        "clue": {
+          "id": "skeleton-osteoporosis:microscope",
+          "text": "Blood cells normal",
+          "source": "microscope",
+          "supports": []
+        }
       }
     },
-    {
-      "id": "skeleton-osteoporosis",
-      "patient": {
-        "name": "Grandma Bonnie",
-        "sprite": "skeleton",
-        "complaint": "My bones have been feeling very fragile lately. I am worried one little bump could cause a break!"
-      },
-      "findings": {
-        "xray": {
-          "view": "porous",
-          "caption": "Bones look less dense and porous — not as solid as they should be.",
-          "region": { "x": 24, "y": 12, "r": 14 }
-        },
-        "stethoscope": {
-          "rhythm": "normal",
-          "bpm": 68,
-          "caption": "Normal heartbeat: 68 BPM."
-        },
-        "thermometer": {
-          "celsius": 36.6,
-          "caption": "Normal temperature: 36.6 °C."
-        },
-        "microscope": {
-          "view": "normal",
-          "caption": "Blood cells look normal."
+    "diagnosis": "osteoporosis",
+    "distractors": ["bone-fracture", "hypothermia"],
+    "worse": "Grandma Bonnie sighs, and something in her knee goes 'click'.",
+    "fact": {
+      "text": "Bone is living tissue that is rebuilt all the time. In osteoporosis, bones lose density and become thin and porous, so they break more easily. Calcium, vitamin D (made by the skin in sunlight) and exercise help keep bones strong.",
+      "source": { "org": "TODO", "url": "TODO" },
+      "needsReview": true
+    },
+    "pin": { "type": "bone", "x": 92, "y": 284 }
+  },
+  {
+    "id": "frank-arrhythmia",
+    "patient": {
+      "name": "Franky",
+      "species": "Frankenstein's monster",
+      "sprite": "frank",
+      "place": "lightning-tower",
+      "complaint": "Since the last lightning storm my heart goes thump... thump-thump... ... thump."
+    },
+    "questions": [
+      {
+        "id": "frank-arrhythmia:pattern",
+        "text": "Does it skip or race?",
+        "answer": "It skips, then rushes, then waits. Like a band with no drummer.",
+        "clue": {
+          "id": "frank-arrhythmia:pattern",
+          "text": "Heart skips, rushes, then waits",
+          "source": "talk",
+          "supports": ["arrhythmia"]
         }
       },
-      "keyEvidence": ["xray"],
-      "diagnosis": "osteoporosis",
-      "distractors": ["bone-fracture", "arrhythmia"],
-      "fact": {
-        "text": "Bones are living tissue that is constantly rebuilt. In osteoporosis (bones that have become thin and porous), bone loses density and becomes more fragile. Calcium, vitamin D, and weight-bearing exercise help keep bones strong.",
-        "source": { "org": "TODO verify: NHS / MedlinePlus", "url": "TODO" },
-        "needsReview": true
+      {
+        "id": "frank-arrhythmia:dizzy",
+        "text": "Do you feel dizzy?",
+        "answer": "A little, right when it skips.",
+        "clue": {
+          "id": "frank-arrhythmia:dizzy",
+          "text": "Dizzy when the heart skips",
+          "source": "talk",
+          "supports": ["arrhythmia"]
+        }
+      },
+      {
+        "id": "frank-arrhythmia:fever",
+        "text": "Have you had a fever?",
+        "answer": "No. I am cool as a lab bench.",
+        "clue": {
+          "id": "frank-arrhythmia:fever",
+          "text": "No fever",
+          "source": "talk",
+          "supports": []
+        }
+      }
+    ],
+    "findings": {
+      "xray": {
+        "view": "normal",
+        "film": "xray-frank-arrhythmia",
+        "caption": "Bones look normal.",
+        "clue": {
+          "id": "frank-arrhythmia:xray",
+          "text": "X-ray: bones look normal",
+          "source": "xray",
+          "supports": []
+        }
+      },
+      "stethoscope": {
+        "rhythm": "irregular",
+        "bpm": 78,
+        "caption": "Irregular rhythm, about 78 BPM.",
+        "clue": {
+          "id": "frank-arrhythmia:stethoscope",
+          "text": "Irregular heartbeat",
+          "source": "stethoscope",
+          "supports": ["arrhythmia"]
+        }
+      },
+      "thermometer": {
+        "celsius": 36.7,
+        "caption": "Normal temperature.",
+        "clue": {
+          "id": "frank-arrhythmia:thermometer",
+          "text": "Temperature normal: 36.7 °C",
+          "source": "thermometer",
+          "supports": []
+        }
+      },
+      "microscope": {
+        "view": "normal",
+        "caption": "Red cells look normal.",
+        "clue": {
+          "id": "frank-arrhythmia:microscope",
+          "text": "Blood cells normal",
+          "source": "microscope",
+          "supports": []
+        }
       }
     },
-    {
-      "id": "ghost-hypothermia",
-      "patient": {
-        "name": "Boo",
-        "sprite": "ghost",
-        "complaint": "I cannot stop shivering! My whole body feels ice cold and I can barely move."
-      },
-      "findings": {
-        "xray": {
-          "view": "empty",
-          "caption": "Nothing to see — it is a ghost!"
-        },
-        "stethoscope": {
-          "rhythm": "slow",
-          "bpm": 48,
-          "caption": "Heart is beating slowly: 48 BPM."
-        },
-        "thermometer": {
-          "celsius": 34.2,
-          "caption": "Very low temperature: 34.2 °C (below 35 °C — hypothermia)."
-        },
-        "microscope": {
-          "view": "normal",
-          "caption": "Blood cells look normal."
+    "diagnosis": "arrhythmia",
+    "distractors": ["iron-deficiency-anemia", "fever-infection"],
+    "worse": "Franky's bolts spark. The lamp flickers in sympathy.",
+    "fact": {
+      "text": "The heart has a natural pacemaker, the sinoatrial (SA) node, that sends the electrical signal for each beat. An ECG records those signals, and an irregular pattern means the beats are not evenly spaced.",
+      "source": { "org": "TODO", "url": "TODO" },
+      "needsReview": true
+    },
+    "pin": { "type": "other", "x": 186, "y": 66 }
+  },
+  {
+    "id": "ghost-hypothermia",
+    "patient": {
+      "name": "Boo",
+      "species": "ghost",
+      "sprite": "ghost",
+      "place": "swamp",
+      "complaint": "I c-can't stop sh-shivering. The f-fog by the swamp is so c-cold."
+    },
+    "questions": [
+      {
+        "id": "ghost-hypothermia:outside",
+        "text": "How long were you outside?",
+        "answer": "All night. I got lost in the fog and couldn't find my tree.",
+        "clue": {
+          "id": "ghost-hypothermia:outside",
+          "text": "Lost in the cold fog all night",
+          "source": "talk",
+          "supports": ["hypothermia"]
         }
       },
-      "keyEvidence": ["thermometer"],
-      "diagnosis": "hypothermia",
-      "distractors": ["fever-infection", "arrhythmia"],
-      "fact": {
-        "text": "Hypothermia means the body temperature has dropped below 35 °C. The body shivers to make heat, and the heart rate slows as it gets colder. It is treated by warming the body gradually.",
-        "source": { "org": "TODO verify: NHS / MedlinePlus", "url": "TODO" },
-        "needsReview": true
+      {
+        "id": "ghost-hypothermia:numb",
+        "text": "Do your hands and feet feel numb?",
+        "answer": "I don't have feet. But my edges feel numb.",
+        "clue": {
+          "id": "ghost-hypothermia:numb",
+          "text": "Edges feel numb",
+          "source": "talk",
+          "supports": ["hypothermia"]
+        }
       },
-      "stretch": true
-    }
-  ]
-}
+      {
+        "id": "ghost-hypothermia:well",
+        "text": "Did you drink from the Old Well?",
+        "answer": "Ghosts don't drink, Doctor.",
+        "clue": {
+          "id": "ghost-hypothermia:well",
+          "text": "Never drank from the Old Well",
+          "source": "talk",
+          "supports": []
+        }
+      }
+    ],
+    "findings": {
+      "xray": {
+        "view": "empty",
+        "film": "xray-ghost-hypothermia",
+        "caption": "Nothing to see: it's a ghost.",
+        "clue": {
+          "id": "ghost-hypothermia:xray",
+          "text": "X-ray: nothing to see",
+          "source": "xray",
+          "supports": []
+        }
+      },
+      "stethoscope": {
+        "rhythm": "slow",
+        "bpm": 48,
+        "caption": "Heart 48 BPM: slow.",
+        "clue": {
+          "id": "ghost-hypothermia:stethoscope",
+          "text": "Slow heart: 48 BPM",
+          "source": "stethoscope",
+          "supports": ["hypothermia"]
+        }
+      },
+      "thermometer": {
+        "celsius": 34.2,
+        "caption": "34.2 °C: too low.",
+        "clue": {
+          "id": "ghost-hypothermia:thermometer",
+          "text": "Temperature low: 34.2 °C",
+          "source": "thermometer",
+          "supports": ["hypothermia"]
+        }
+      },
+      "microscope": {
+        "view": "normal",
+        "caption": "Red cells look normal.",
+        "clue": {
+          "id": "ghost-hypothermia:microscope",
+          "text": "Blood cells normal",
+          "source": "microscope",
+          "supports": []
+        }
+      }
+    },
+    "diagnosis": "hypothermia",
+    "distractors": ["fever-infection", "arrhythmia"],
+    "worse": "Boo turns a shade bluer and frost forms on the window.",
+    "fact": {
+      "text": "Hypothermia means body temperature has dropped below 35 °C. Shivering is the body making heat, and the heart slows as the body gets colder. Doctors warm the body up gradually.",
+      "source": { "org": "TODO", "url": "TODO" },
+      "needsReview": true
+    },
+    "pin": { "type": "cold", "x": 236, "y": 318 }
+  }
+]
