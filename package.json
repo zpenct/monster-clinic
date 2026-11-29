@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "gen:sprites": "tsx scripts/gen-sprites.ts",
     "validate:cases": "tsx scripts/validate-cases.ts",
     "lint": "eslint .",
     "format": "prettier --write ."
@@ -21,11 +22,13 @@
   "devDependencies": {
     "@playwright/test": "^1.50.0",
     "@types/node": "^22.10.0",
+    "@types/pngjs": "^6.0.4",
     "@typescript-eslint/eslint-plugin": "^8.20.0",
     "@typescript-eslint/parser": "^8.20.0",
     "eslint": "^9.18.0",
     "eslint-config-prettier": "^9.1.0",
     "fast-check": "^3.23.0",
+    "pngjs": "^7.0.0",
     "prettier": "^3.4.2",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3",
