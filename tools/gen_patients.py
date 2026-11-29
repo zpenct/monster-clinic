@@ -35,8 +35,14 @@ BASE = {
     "fur": "#b9844f", "furd": "#7f5634", "snout": "#e6d0ae", "nose": "#2b1d19",
     "earin": "#d98b8e", "tongue": "#e3607b", "flush": "#ec4a62", "weye": "#ffd23f",
     "plaid": "#6a40b0", "plaidl": "#9c6ee6", "sweat": "#8fdcff", "heat": "#ff9b5c",
-    # shared
-    "white": "#fff7e8", "ink": "#1a1423",
+    # frank (arrhythmia)
+    "green": "#b8dc6e", "green2": "#79b04a", "night1": "#2b2140", "night2": "#3d2f5c",
+    # skeleton (osteoporosis)
+    "bone": "#f2efe4", "bone2": "#cfc8b4", "purple": "#9b5de5", "purple2": "#6a3fb0", "paper3": "#8f8270",
+    # ghost (hypothermia)
+    "pale": "#e6e1ef", "pale2": "#b9b0cf", "blue": "#4cc9f0", "blue2": "#2a7fb0",
+    # UI/shared
+    "white": "#fff7e8", "ink": "#1a1423", "yellow": "#ffd23f",
 }
 
 STYLES = {
@@ -260,7 +266,152 @@ def werewolf(f, size):
     return S
 
 
-PATIENTS = {"vampire": vampire, "mummy": mummy, "werewolf": werewolf}
+def frank(f, size):
+    """Frankenstein's monster (arrhythmia): green flat-top head, scar with stitches,
+    neck bolts, dark jacket. Small heart on chest blinks off-beat (F1, F2, F4 only),
+    eyes widen on F3."""
+    hx, hy = 32, 24
+    # green flat-top head
+    S = [
+        E(hx, hy - 8, 13, 15, "green", p=3.2),
+        E(hx, hy - 16, 13, 4, "green2", p=2.5, shade=False, flat=True),  # flat top
+        # dark jacket
+        E(32, 50, 27, 13, "night2", p=3),
+        # stitched scar across forehead
+        P([(hx - 7, hy - 11), (hx - 4, hy - 12), (hx - 1, hy - 11), (hx + 2, hy - 12), (hx + 5, hy - 11)], "ink", flat=True),
+        # neck bolts
+        E(hx - 13, hy + 3, 1.8, 2.2, "paper3", shade=False, flat=True),
+        E(hx + 13, hy + 3, 1.8, 2.2, "paper3", shade=False, flat=True),
+    ]
+    # eyes (black pupils with sclera)
+    for ex, widened in ((hx - 5.5, f == 2), (hx + 5.5, f == 2)):
+        ey = hy - 2
+        if widened:
+            S += [
+                E(ex, ey, 3.2, 3.5, "white", shade=False, flat=True),
+                E(ex, ey, 1.5, 1.8, "ink", shade=False, flat=True),
+            ]
+        else:
+            S += [
+                E(ex, ey, 2.8, 3.2, "white", shade=False, flat=True),
+                E(ex, ey, 1.2, 1.5, "ink", shade=False, flat=True),
+            ]
+    # mouth (stitched grin)
+    S += [
+        P([(hx - 3, hy + 6), (hx + 3, hy + 6)], "night1", flat=True, only=128),
+        P([(hx - 1.5, hy + 6.5), (hx + 1.5, hy + 6.5)], "ink", flat=True),
+    ]
+    # small heart on chest blinks off-beat (visible F1, F2, F4)
+    if f in (1, 2, 4):
+        S.append(E(32, 55, 2.2, 2.4, "gem", shade=False, flat=True))
+    # legs
+    S += [
+        E(26, 60, 3, 3.5, "night1"),
+        E(38, 60, 3, 3.5, "night1"),
+    ]
+    return S
+
+
+def skeleton(f, size):
+    """Grandma Bonnie (osteoporosis): elderly skeleton, grey hair bun, reading glasses,
+    purple shawl. Slow sway, hand to lower back on F3–F4, small creak lines near hip,
+    glasses glint on F5."""
+    sway = [0, -0.5, 0, 0.5, 0.5, 0][f]
+    hand_reach = f in (3, 4)  # hand to lower back
+    hx = 32 + sway
+    # bone/skeleton body
+    S = [
+        E(32, 60, 27, 13, "bone2", p=3),
+        # skull (skeleton)
+        E(hx, 24, 11.5, 12, "bone"),
+        # grey hair bun (top)
+        E(hx, 11, 5, 5.5, "paper3", shade=False, flat=True),
+        # reading glasses
+        E(hx - 6, 24, 3.5, 2.5, "paper3", shade=False, flat=True),
+        E(hx + 6, 24, 3.5, 2.5, "paper3", shade=False, flat=True),
+        P([(hx - 3, 24), (hx + 3, 24)], "paper2", shade=False, flat=True, only=128),
+        # dark eye sockets
+        E(hx - 6, 24, 1.8, 1.4, "ink", shade=False, flat=True),
+        E(hx + 6, 24, 1.8, 1.4, "ink", shade=False, flat=True),
+        # stitched mouth (skull grin)
+        P([(hx - 4.5, 33), (hx + 4.5, 33)], "ink", flat=True, only=128),
+        # purple shawl
+        P([(18, 42), (46, 42), (48, 50), (16, 50)], "purple2"),
+        P([(19, 50), (45, 50), (44, 56), (20, 56)], "purple", flat=True, only=128),
+    ]
+    # ribcage visible (subtle shading)
+    for rib in range(3):
+        S.append(P([(hx - 6, 42 + rib * 4), (hx - 1, 42 + rib * 4)], "bone2", flat=True, level=1, within="bone2"))
+        S.append(P([(hx + 1, 42 + rib * 4), (hx + 6, 42 + rib * 4)], "bone2", flat=True, level=1, within="bone2"))
+    # arms
+    S += [
+        E(hx - 13, 44, 2.6, 7, "bone2"),
+        E(hx + 13, 44, 2.6, 7, "bone2"),
+    ]
+    # hand reaching to lower back on F3–F4
+    if hand_reach:
+        S.append(P([(hx - 1, 56), (hx - 3, 58), (hx - 2, 60), (hx, 58)], "bone2", flat=True))
+    # legs
+    S += [
+        E(26, 59, 3.2, 4.5, "bone"),
+        E(38, 59, 3.2, 4.5, "bone"),
+    ]
+    # small creak lines near hip (F2–F4)
+    if f in (2, 3, 4):
+        S += [
+            P([(hx - 8, 52), (hx - 6, 54)], "paper2", flat=True, only=128),
+            P([(hx + 6, 52), (hx + 8, 54)], "paper2", flat=True, only=128),
+        ]
+    # glasses glint on F5
+    if f == 5:
+        S += [
+            E(hx - 6, 22, 1, 0.8, "yellow", shade=False, flat=True, only=128),
+            E(hx + 6, 22, 1, 0.8, "yellow", shade=False, flat=True, only=128),
+        ]
+    return S
+
+
+def ghost(f, size):
+    """Boo (hypothermia): sheet ghost with blue scarf. Shivering wobble ±1 px,
+    chattering mouth (open/closed every frame), frost specks around edges,
+    slightly bluer tint on F3–F4."""
+    wobble = [0, -1, 1, -1, 1, 0][f]
+    hx = 32 + wobble
+    mouth_open = f % 2 == 0  # alternating frames
+    # sheet body (wavy bottom)
+    S = [
+        E(hx, 30 + wobble, 14, 16, "white", p=2.4),
+        P([(hx - 12, 50), (hx - 8, 52), (hx - 4, 50), (hx, 52), (hx + 4, 50), (hx + 8, 52), (hx + 12, 50)],
+          "pale", shade=False, flat=True),
+    ]
+    # blue scarf
+    S.append(P([(hx - 12, 32), (hx + 12, 32), (hx + 11, 36), (hx - 11, 36)], "blue", shade=False, flat=True))
+    S.append(P([(hx - 11, 36), (hx + 11, 36), (hx + 10, 38), (hx - 10, 38)], "blue2", shade=False, flat=True, only=128))
+    # eyes (blue or white sclera with ink pupils)
+    for ex in (hx - 6, hx + 6):
+        S += [
+            E(ex, 22, 3, 3.5, "white", shade=False, flat=True),
+            E(ex, 22, 1.4, 1.8, "ink", shade=False, flat=True),
+        ]
+    # mouth (open/closed chattering)
+    if mouth_open:
+        S.append(E(hx, 32, 2.5, 2, "ink", shade=False, flat=True))
+    else:
+        S.append(P([(hx - 1.5, 32), (hx + 1.5, 32)], "ink", flat=True, only=128))
+    # frost specks around edges (icy crystalline look)
+    for _ in range(6):
+        import random
+        random.seed(f)  # deterministic per frame
+        fx = hx - 14 + random.randint(0, 28)
+        fy = 20 + random.randint(0, 32)
+        S.append(E(fx, fy, 0.8, 0.8, "pale2", shade=False, flat=True, only=128))
+    # slightly bluer tint on F3–F4 (achieved by overlaying a cool colour slightly)
+    if f in (3, 4):
+        S.append(E(hx, 30, 14, 16, "blue", shade=False, flat=True, level=3))
+    return S
+
+
+PATIENTS = {"vampire": vampire, "mummy": mummy, "werewolf": werewolf, "frank": frank, "skeleton": skeleton, "ghost": ghost}
 
 
 # ------------------------------------------------------------------ render
