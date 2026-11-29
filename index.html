@@ -5,20 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
     <meta name="description" content="Monster Clinic: Night Shift — be the night-shift doctor for monsters and learn real human physiology." />
     <title>Monster Clinic: Night Shift</title>
-    <style>
-      html,
-      body {
-        margin: 0;
-        padding: 0;
-        background: #0b0e1a;
-        height: 100%;
-        overflow: hidden;
-      }
-      #game {
-        width: 100%;
-        height: 100%;
-      }
-    </style>
+
+    <!--
+      Font strategy:
+      - Orbitron (OFL) → game name on the title screen only
+      - Nunito (OFL)  → all other text (plain, readable at small sizes)
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Nunito:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div id="game"></div>

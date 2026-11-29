@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Review changed fact text for medical accuracy",
+      "trigger": "PostFileSave",
+      "description": "After validating cases.json on save, reviews changed fact text against .kiro/steering/medical-accuracy.md and reports problems",
+      "matcher": "src/data/cases\\.json$",
+      "action": {
+        "type": "agent",
+        "prompt": "src/data/cases.json was just saved. Review the changed fact text (the git diff for src/data/cases.json, or the most recently edited case entries if no git diff is available) strictly against .kiro/steering/medical-accuracy.md in the workspace root. Check specifically: real human physiology described in plain language, max 3 short sentences per fact card; reputable source with URL (NHS, MedlinePlus/NIH, CDC, WHO, Mayo Clinic, Cleveland Clinic, or peer-reviewed review) — a 'TODO' URL is acceptable during development only when the fact has needsReview: true; list those briefly as pending instead of as violations; no invented numbers (heart rate 60-100 bpm, temperature ~37 C, fever ~38 C, hypothermia below 35 C); findings consistent with the diagnosis; case solvable from at least one abnormal tool finding; no treatment instructions a child could act on (no medicines or doses); no frightening wording (deadly, fatal, dying); uncertain statements flagged with needsReview: true instead of guessed. Report every violation found, quoting the offending text and citing the rule it breaks. Do not fix anything; only report."
+      }
+    }
+  ]
+}

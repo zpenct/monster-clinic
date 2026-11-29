@@ -1,0 +1,58 @@
+/* ── Reset ──────────────────────────────────────────────────────────────── */
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #0b0e1a;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* main.ts overrides this with a whole multiple of 320×180. */
+#game {
+  flex: none;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Pixel-perfect canvas scaling ──────────────────────────────────────── */
+canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* ── Custom pixel cursors ───────────────────────────────────────────────
+   The game sets  canvas.dataset.cursor = 'pointer' | 'examine' | ...
+   via CursorManager.set(). These selectors pick that up with zero JS.
+   Files are served from public/assets/cursors/ — no bundling needed.
+   Hotspot:  x  y  (pixels from top-left of PNG).
+─────────────────────────────────────────────────────────────────────── */
+html, body, #game, canvas {
+  cursor: url('/assets/cursors/cursor-default.png') 0 0, default;
+}
+
+canvas[data-cursor="pointer"] {
+  cursor: url('/assets/cursors/cursor-pointer.png') 5 0, pointer;
+}
+canvas[data-cursor="examine"] {
+  cursor: url('/assets/cursors/cursor-examine.png') 7 15, crosshair;
+}
+canvas[data-cursor="crosshair"] {
+  cursor: url('/assets/cursors/cursor-crosshair.png') 7 7, crosshair;
+}
+canvas[data-cursor="not-allowed"] {
+  cursor: url('/assets/cursors/cursor-not-allowed.png') 7 7, not-allowed;
+}
+canvas[data-cursor="wait"] {
+  cursor: url('/assets/cursors/cursor-wait.png') 7 7, wait;
+}
+
+/* Loading state on body */
+body.loading, body.loading * {
+  cursor: url('/assets/cursors/cursor-wait.png') 7 7, wait;
+}

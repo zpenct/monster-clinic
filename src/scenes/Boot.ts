@@ -1,8 +1,11 @@
 import Phaser from 'phaser';
 
+/** Longest wait for web fonts before starting with fallback fonts. */
+const FONT_TIMEOUT_MS = 2000;
+
 /**
- * Boot scene: apply game config and kick off the Preload scene.
- * Loads only the loading-bar sprite needed by Preload itself.
+ * Boot scene: wait for the web fonts, then kick off the Preload scene.
+ * Phaser draws text once, so a font that arrives late would never appear.
  */
 export class Boot extends Phaser.Scene {
   constructor() {
@@ -15,6 +18,12 @@ export class Boot extends Phaser.Scene {
   }
 
   create(): void {
-    this.scene.start('Preload');
+    const fonts = Promise.allSettled(
+      ['400 8px Nunito', '600 8px Nunito', '700 14px Orbitron'].map((f) => document.fonts.load(f)),
+    );
+    const timeout = new Promise((resolve) => setTimeout(resolve, FONT_TIMEOUT_MS));
+    void Promise.race([fonts, timeout]).then(() => {
+      this.scene.start('Preload');
+    });
   }
 }

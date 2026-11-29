@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Validate cases.json on save",
+      "trigger": "PostFileSave",
+      "description": "Runs npm run validate:cases whenever src/data/cases.json is saved",
+      "matcher": "src/data/cases\\.json$",
+      "action": {
+        "type": "command",
+        "command": "cd \"d:\\Code\\zombie-clinic\" && npm run validate:cases",
+        "timeout": 60
+      },
+      "enabled": true
+    }
+  ]
+}
