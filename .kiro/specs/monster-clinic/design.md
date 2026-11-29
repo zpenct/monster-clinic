@@ -1,61 +1,103 @@
-# Design Document
+# Design Document (v2)
 
 ## Overview
 
-Monster Clinic is a Phaser 3 + TypeScript static web game. Game rules live in pure TypeScript modules (`src/core/`) that know nothing about Phaser, so they can be covered by unit and property-based tests. Phaser scenes render state and forward input. All patient content is data in `src/data/cases.json`, validated with a zod schema at build time and by an agent hook on save.
+Monster Clinic: The Long Fog is a Phaser 3 + TypeScript static web game. Rules live in pure TypeScript (`src/core/`) so they can be unit- and property-tested; Phaser scenes render state and forward input. All content (diagnoses, cases with dialogue and clues, story beats, town map) is JSON in `src/data/`, validated with zod in `prebuild` and by an agent hook on save.
+
+Visual reference: the design canvas mock-ups (Talk, Evidence board, Town map, Night Desk). Export them as PNG into `docs/mockups/` so the agent can open them.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  subgraph Phaser scenes
-    Boot --> Preload --> Title --> Clinic
-    Clinic -->|case finished| FactCard
+  subgraph Scenes
+    Boot --> Preload --> Title --> Prologue --> Clinic
+    Clinic -->|case done| FactCard
     FactCard -->|next case| Clinic
-    FactCard -->|shift over| Results
-    Results -->|play again| Clinic
+    FactCard -->|night done| NightEnd
+    NightEnd -->|next night| Clinic
+    FactCard -->|night 3 done| TownMap
+    TownMap --> Ending
+    Clinic -->|reputation 0| ClinicClosed
+  end
+  subgraph Clinic views
+    TalkView --- ExamineView --- EvidenceView
   end
   subgraph Core (pure TS)
-    ShiftManager --- ScoreRules
-    ShiftManager --- CaseRepository
-    ShiftManager --- Rng
+    StoryManager --- CaseSession --- Evidence --- Scoring --- Report --- Rng --- SaveStore
   end
-  Clinic --> ShiftManager
-  Clinic --> Tools[XRay / Stethoscope / Thermometer / Microscope]
+  Clinic --> CaseSession
   Clinic --> AudioManager
-  CaseRepository --> cases.json
+  StoryManager --> Data[(diagnoses, cases, story, townmap .json)]
 ```
 
-### Scenes
+### Scenes and views
 
-| Scene | Responsibility |
+| Scene / view | Responsibility |
 | --- | --- |
-| Boot | Game config, scale mode, load the loading-bar sprite |
-| Preload | Load all assets with a progress bar; on error show Retry |
-| Title | Title, Start, Settings, disclaimer; first input unlocks audio |
-| Clinic | Background, patient, dialog, tool tray, HUD (hearts, score, n/5), diagnosis chart, outcome animation |
-| FactCard | Overlay with the fact, source name and Continue |
-| Results | Score, badges, conditions seen, Play Again, disclaimer |
-| Settings (overlay) | Volumes, mute, °C/°F, text size, reduce motion |
+| Boot, Preload | Config (640×360, AUTO, pixelArt, FIT); load all assets with progress + Retry; create animations |
+| Title | Name, Start, Continue (if save), Settings, disclaimer; first input unlocks audio |
+| Prologue | 3 typewriter panels + Mayor's letter; Skip |
+| Clinic | HUD (night, clock, hearts, score), tab bar (TALK / EXAMINE / EVIDENCE · n), hosts the three views |
+| TalkView | Patient sprite in lamp light, name plate, dialogue box, 3 question buttons, clue chip |
+| ExamineView | Desk: patient window, tool tray, lightbox/monitor, patient chart |
+| EvidenceView | Corkboard: clue cards left, 3 diagnosis cards right, strings, Diagnose buttons, feedback strip |
+| FactCard | Overlay: diagnosis, fact, source, CURED/outcome stamp, Continue |
+| NightEnd | Summary of the night + letter (paper slides in), Continue |
+| TownMap | Map, pins, layer toggles, two report questions, history card |
+| Ending | Dawn or Partial ending, score, badges, conditions learned, Play Again, disclaimer |
+| ClinicClosed | Reputation 0: Retry Night |
+| Settings (overlay) | Music, SFX, mute, °C/°F, text size, reduce motion |
 
-### Screen layout (320×180 base)
+### Screen layouts (640×360 base)
 
 ```
-┌──────────────────────────────────────────────┐
-│ ♥♥♥            PATIENT 2/5        SCORE 250  │  HUD (y 0–12)
-│  [window]        [lamp]          [cabinet]   │
-│                 ┌──────┐   ┌───────────────┐ │
-│                 │patient│  │ case notes    │ │  patient 96×96 (48×48 at 2×), centre (160,102)
-│                 │ 2×    │  │ • 110 BPM fast│ │  notes panel right (x 214–314)
-│                 └──────┘   └───────────────┘ │
-│ [dialog box: name + complaint text ........] │  dialog (y 122–148)
-│ [XRAY][STETH][THERMO][MICRO]      [CHART ▶]  │  tool tray on desk (y 152–178)
-└──────────────────────────────────────────────┘
+TALK
+┌──────────────────────────────────────────────────────────────┐
+│ NIGHT 1/3  23:40        HOLLOWMERE CLINIC        ♥♥♥  SCORE 0 │ HUD 0–24
+│ [window]   (lamp)                                             │
+│        ╭───────╮      ┌─────────────────────────────────────┐ │
+│        │patient│      │ COUNT PALLOR            QUESTIONS ■■│ │ dialogue panel x310–616, y42–302
+│        │128×128│      │ "Forgive the hour, Doctor..." ▼     │ │
+│        ╰───────╯      │ [+ CLUE  No market food for weeks]  │ │
+│     [Count Pallor]    │ > What have you been eating lately? │ │
+│                       │ > When did this start?              │ │
+│                       │ > Do you feel hot or cold?          │ │
+│                       └─────────────────────────────────────┘ │
+│ [TALK][EXAMINE][EVIDENCE · 3][MAP🔒]                           │ tabs y336–360
+└──────────────────────────────────────────────────────────────┘
+
+EXAMINE (desk)
+┌───────────────┬─────────────────────────┬────────────────────┐
+│ patient window│ lightbox / ECG monitor   │ PATIENT CHART      │
+│ (sprite 1×)   │ (X-ray film, smear, ECG) │ findings lines     │
+│ speech bubble │                          │ (handwrite in)     │
+├───────────────┴─────────────────────────┤                    │
+│ TOOL TRAY  [XRAY][STETH][THERMO][MICRO] │                    │
+└─────────────────────────────────────────┴────────────────────┘
+
+EVIDENCE (corkboard)
+┌──────────────────────────────────────────────────────────────┐
+│ EVIDENCE BOARD · Count Pallor          Step 1: pick a clue    │
+│ [clue] ─────────╮                         ┌───────────────┐   │
+│ [clue]          ╰──────────────string────▶│ Diagnosis A ■■□│  │
+│ [clue]                                    │     [DIAGNOSE] │  │
+│ [clue]                                    ├───────────────┤   │
+│ [clue]                                    │ Diagnosis B    │  │
+│ [clue]          [feedback strip]          │ Diagnosis C    │  │
+└──────────────────────────────────────────────────────────────┘
+Up to 7 clue cards (3 talk + 4 tools), 2 columns of 160×40 if more than 5.
+
+TOWN MAP
+┌──────────────────────────────────────────┬───────────────────┐
+│ map 432×336 (places, roads, river, fog)   │ TOWN REPORT       │
+│ pins: ■ fever  ● bone  ◆ cold  ▲ other    │ [layer toggles]   │
+│                                           │ Q1 / Q2 + options │
+│                                           │ result + history  │
+└──────────────────────────────────────────┴───────────────────┘
 ```
 
-## Components and Interfaces
-
-### Core (no Phaser)
+## Components and Interfaces (core, no Phaser)
 
 ```ts
 // src/core/types.ts
@@ -63,241 +105,331 @@ export type ToolId = 'xray' | 'stethoscope' | 'thermometer' | 'microscope';
 export type Rhythm = 'normal' | 'fast' | 'slow' | 'irregular';
 export type BloodView = 'normal' | 'anemia' | 'infection';
 export type XrayView = 'normal' | 'fracture' | 'porous' | 'empty';
+export type PinType = 'fever' | 'bone' | 'cold' | 'other';
+
+export interface DiagnosisDef { id: string; label: string }
+
+export interface Clue {
+  id: string;            // "<caseId>:<short>"
+  text: string;          // shown on the card
+  source: 'talk' | ToolId;
+  supports: string[];    // diagnosis ids this clue supports
+}
+
+export interface Question { id: string; text: string; answer: string; clue?: Clue }
 
 export interface Findings {
-  xray: { view: XrayView; caption: string; region?: { x: number; y: number; r: number } };
-  stethoscope: { rhythm: Rhythm; bpm: number; caption: string };
-  thermometer: { celsius: number; caption: string };
-  microscope: { view: BloodView; caption: string };
+  xray: { view: XrayView; film: string; caption: string; region?: { x: number; y: number; r: number }; clue: Clue };
+  stethoscope: { rhythm: Rhythm; bpm: number; caption: string; clue: Clue };
+  thermometer: { celsius: number; caption: string; clue: Clue };
+  microscope: { view: BloodView; caption: string; clue: Clue };
 }
 
 export interface Case {
-  id: string;                 // e.g. "vampire-anemia"
-  patient: { name: string; sprite: string; complaint: string };
+  id: string;
+  patient: { name: string; species: string; sprite: string; place: string; complaint: string };
+  questions: [Question, Question, Question];
   findings: Findings;
-  keyEvidence: ToolId[];      // tools whose finding points to the answer
-  diagnosis: string;          // diagnosis id, defined in the top-level "diagnoses" list
-  distractors: [string, string]; // diagnosis ids, also defined in the top-level "diagnoses" list
+  diagnosis: string;               // id in diagnoses.json
+  distractors: [string, string];   // ids in diagnoses.json
+  worse: string;                   // one line shown when misdiagnosed
   fact: { text: string; source: { org: string; url: string }; needsReview?: boolean };
-  stretch?: boolean;          // excluded from MVP pool
+  pin: { type: PinType; x: number; y: number };   // town map, map-local px
 }
 
-export interface ShiftState {
-  cases: Case[];              // 5 selected
-  index: number;              // 0..4
-  hearts: number;             // 0..3
+export interface Night { id: number; title: string; cases: [string, string]; letter: { from: string; text: string } }
+
+export interface SessionState {
+  caseId: string;
+  asked: string[];                 // question ids, max 2
+  toolsUsed: ToolId[];
+  clues: Clue[];
+  strings: { clueId: string; dxId: string }[];
+  outcome: null | 'cured' | 'needs-proof' | 'worse';
+}
+
+export interface RunState {
+  night: number;                   // 0..2, 3 = report
+  caseIndex: number;               // 0..1
+  reputation: number;              // 0..3
   score: number;
-  results: { caseId: string; correct: boolean; toolsUsed: ToolId[] }[];
+  results: { caseId: string; correct: boolean; firstTry: boolean; tools: number }[];
+  report: { q1?: string; q2?: string; q1First?: boolean; q2First?: boolean };
+  seed: number;
 }
 ```
 
 ```ts
-// src/core/ShiftManager.ts
-export class ShiftManager {
-  constructor(repo: CaseRepository, rng: Rng);
-  start(seed?: number): ShiftState; // picks 5 distinct non-stretch cases; re-seeds the RNG each call (seed defaults to Date.now()). With exactly 5 non-stretch MVP cases, start() always uses all 5, shuffled. The selection logic uses filter(c => !c.stretch) so it generalises when more cases are added.
-  current(): Case;
-  useTool(tool: ToolId): Findings[ToolId];              // records tool, returns finding
-  options(): { id: string; label: string }[];           // 3 shuffled options resolved from the top-level "diagnoses" list
-  diagnose(diagnosisId: string): { correct: boolean; points: number; heartsLeft: number };
-  next(): 'next-case' | 'results';
-  badges(): ('perfect-shift')[]; // perfect-shift: all 5 cases correct. Sharp Eye is a per-case scoring bonus only (+50 pts for ≤2 tools used), not a badge.
+// src/core/CaseSession.ts
+export class CaseSession {
+  constructor(c: Case, rng: Rng);
+  ask(questionId: string): { answer: string; clue?: Clue };      // throws after 2
+  useTool(tool: ToolId): Findings[ToolId];                         // adds clue once
+  options(): DiagnosisDef[];                                       // 3, shuffled once per session
+  toggleString(clueId: string, dxId: string): void;
+  stringCount(dxId: string): number;
+  supportingCount(dxId: string): number;
+  diagnose(dxId: string): 'cured' | 'needs-proof' | 'worse';
 }
 
-// src/core/scoreRules.ts
-// Sharp Eye bonus (+50) is a per-case scoring bonus only, not a badge.
-export const pointsFor = (correct: boolean, toolsUsed: number) =>
-  correct ? 100 + (toolsUsed <= 2 ? 50 : 0) : 0;
-
-// src/core/rng.ts — mulberry32 seeded RNG; Math.random only in production seeding
-export interface Rng { next(): number; pick<T>(a: T[]): T; shuffle<T>(a: T[]): T[] }
-```
-
-### Tools (Phaser)
-
-Every tool implements one interface so the Clinic scene treats them the same way:
-
-```ts
-interface ClinicTool {
-  id: ToolId;
-  activate(scene: Phaser.Scene, c: Case): void;   // show UI, start sound
-  deactivate(): void;                             // hide UI, stop sound
-  onNote: (text: string) => void;                 // pushes a line to case notes
+// src/core/StoryManager.ts
+export class StoryManager {
+  constructor(data: GameData, save: SaveStore, rng: Rng);
+  newRun(seed?: number): RunState;      // seed defaults to Date.now()
+  continueRun(): RunState | null;
+  currentCase(): Case;
+  finishCase(r: { outcome: 'cured' | 'worse'; firstTry: boolean; tools: number }): 'next-case' | 'night-end' | 'report' | 'closed';
+  startNextNight(): void;
+  retryNight(): void;                   // restores the snapshot taken at night start
+  answerReport(q: 'q1' | 'q2', optionId: string): boolean;
+  ending(): 'dawn' | 'partial';
+  badges(): ('perfect-night-1' | 'perfect-night-2' | 'perfect-night-3' | 'outbreak-solver')[];
 }
+
+// src/core/scoring.ts
+export const caseScore = (cured: boolean, tools: number) => (cured ? 100 + (tools <= 2 ? 50 : 0) : 0);
+export const reportScore = (correctFirstTry: boolean) => (correctFirstTry ? 200 : 0);
+export const cToF = (c: number) => Math.round((c * 9 / 5 + 32) * 10) / 10;
 ```
 
-- **XRayTool:** draws `patient-<id>-xray` exactly on top of `patient-<id>` and masks it with a `GeometryMask` whose source is a `Graphics` object pre-drawn as a filled circle (radius 20 px at base resolution). To move the lens each frame, update the Graphics object's `x` / `y` properties — Phaser 3 GeometryMask tracks the Graphics game-object transform, so repositioning it moves the mask without redrawing. The game uses `Phaser.AUTO` renderer; no Canvas fallback is needed. Verify the exact mask API (e.g. `createGeometryMask`, `setMask`) with Context7 before implementing. The `xray_lens` ring sprite is positioned on top of the Graphics object and moves with it. A timer checks whether the lens centre is within `findings.xray.region` for 0.5 s.
+Notes:
+- A "wrong" diagnosis ends the case (`worse`), costs 1 reputation, still shows the fact card. `needs-proof` does not end the case.
+- `firstTry` means the case ended without `worse`; a `needs-proof` result is free and does not affect it.
+- Perfect Night = both cases of that night cured with no `worse`.
+- `retryNight` restores `{score, reputation, results}` captured at night start.
+- Re-seed the RNG on every `newRun` (v1 decision).
 
-  Region coordinates are stored in sprite-local pixels (the 48×48 sprite coordinate space, origin at the sprite's top-left corner). The XRayTool converts them to world space at activation time: `worldX = sprite.x - sprite.displayWidth/2 + region.x * sprite.scaleX`, and likewise for Y and R, using the patient sprite's current world position and scale (2× in the clinic scene).
-- **StethoscopeTool:** plays `sfx-heart-<rhythm>` in a loop, at a playback rate of `caseBpm / loopBpm` for the case's rhythm (loop base BPMs: normal 72, fast 120, slow 40, irregular ~75; e.g. the vampire's 110 BPM plays `sfx-heart-fast` at rate 110/120 ≈ 0.917). The ECG is a `Phaser.GameObjects.TileSprite` sized to the monitor's visible area, with `ecg-<rhythm>` as its texture; advance `tilePositionX` each frame at a scroll speed scaled by the same `caseBpm / loopBpm` factor so the trace, the sound, and the displayed `<bpm> BPM` text all agree.
-- **ThermometerTool:** 1 s fill animation, `sfx-thermo-beep`, shows °C or °F (`F = C × 9/5 + 32`, one decimal).
-- **MicroscopeTool:** shows `blood-<view>` inside a circular frame, starting blurred (scaled 0.9, alpha 0.4) and focusing over 0.6 s with `sfx-micro-focus`.
+### Views (Phaser)
 
-### AudioManager
+- **TalkView:** sprite `patient-<sprite>` playing `-idle` (frame 0 if reduce-motion), typewriter text with per-letter `sfx-dialog-blip` (random pitch), question buttons → `session.ask`.
+- **ExamineView:** tool buttons (32×32 icon in a ≥48×48 hit area) → `session.useTool`. X-ray: film `xray-<caseId>` on the lightbox, scan line sweep, region ring drawn from image-local `region` converted to world space. Stethoscope: `sfx-heart-<rhythm>` at `rate = bpm / loopBpm`, `TileSprite` ECG with `tilePositionX += speed * rate`. Chart lines appear with a 3-step "handwrite" reveal.
+- **EvidenceView:** clue cards and diagnosis cards are interactive containers; strings are `Graphics` quadratic curves redrawn when strings change, animated with a stepped draw-in; keyboard: arrows move focus, Enter selects.
+- **Micro-interactions** follow `.kiro/steering/art-and-audio.md` (stepped easing, reduce-motion aware).
 
-Single owner of all sounds. Reads volumes and mute from settings, unlocks on first input, pauses on `visibilitychange`, exposes `play(key, opts)`, `loop(key)`, `stop(key)`, `music(key)`.
+### AudioManager and Settings *(v1)*
 
-### Settings
-
-`{ musicVolume: 0.5, sfxVolume: 0.8, muted: false, unit: 'C', textScale: 1, reduceMotion: false }` saved under `monster-clinic:settings` in localStorage, wrapped in try/catch.
-
-### Touch targets
-
-Every interactive element has a touch hit area of at least 24×24 base pixels (= 48 device pixels at 2× scale). Visual icons may be smaller (e.g. 16×16 tool icons) but their `setInteractive` zone is padded to meet this minimum. This applies to tool tray buttons, diagnosis options, dialog dismiss areas and all HUD controls.
+Single owner of all sounds; unlock on first input; pause on `visibilitychange`; `play/loop/stop/music`. Settings `{ musicVolume: 0.5, sfxVolume: 0.8, muted: false, unit: 'C', textScale: 1, reduceMotion: false }` under `monster-clinic:settings`, wrapped in try/catch. Save game under `monster-clinic:run`.
 
 ## Data Models
 
-### Case pool (MVP + stretch)
-
-`cases.json` has a top-level `"diagnoses"` array — a flat lookup of every diagnosis id used across all cases and distractors:
+### `diagnoses.json`
 
 ```json
-"diagnoses": [
+[
   { "id": "iron-deficiency-anemia", "label": "Iron-deficiency anemia" },
-  { "id": "bone-fracture",          "label": "Bone fracture" },
-  { "id": "fever-infection",        "label": "Fever from an infection" },
-  { "id": "arrhythmia",             "label": "Irregular heartbeat (arrhythmia)" },
-  { "id": "osteoporosis",           "label": "Osteoporosis" },
-  { "id": "hypothermia",            "label": "Hypothermia" }
+  { "id": "bone-fracture", "label": "Bone fracture" },
+  { "id": "fever-infection", "label": "Fever from an infection" },
+  { "id": "osteoporosis", "label": "Osteoporosis" },
+  { "id": "arrhythmia", "label": "Arrhythmia (irregular heartbeat)" },
+  { "id": "hypothermia", "label": "Hypothermia" }
 ]
 ```
 
-Each case's `distractors` field stays as `[string, string]` (diagnosis ids). The validation script checks that every id in every case's `diagnosis.id` and `distractors` array exists in the top-level `diagnoses` list. `ShiftManager.options()` resolves labels from that list at runtime.
-
-| id | Patient | Sprite | X-ray | Rhythm / BPM | Temp °C | Blood | Diagnosis id | Key evidence |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| vampire-anemia | Count Pallor | vampire | normal | fast / 110 | 36.8 | anemia | iron-deficiency-anemia | microscope, stethoscope |
-| mummy-fracture | Ramses | mummy | fracture | normal / 72 | 36.9 | normal | bone-fracture | xray |
-| werewolf-fever | Lupe | werewolf | normal | fast / 115 | 39.4 | infection | fever-infection | thermometer, microscope |
-| frank-arrhythmia | Franky | frank | normal | irregular / 78 | 36.7 | normal | arrhythmia | stethoscope |
-| skeleton-osteoporosis | Grandma Bonnie | skeleton | porous | normal / 68 | 36.6 | normal | osteoporosis | xray |
-| ghost-hypothermia (stretch) | Boo | ghost | empty | slow / 48 | 34.2 | normal | hypothermia | thermometer |
-
-Distractors: pick two other diagnosis ids per case, choosing ones that a careless player might confuse (e.g. vampire → `hypothermia`, `arrhythmia`; werewolf → `iron-deficiency-anemia`, `hypothermia`).
-
-### Example case (`src/data/cases.json`)
+### `story.json`
 
 ```json
 {
-  "diagnoses": [
-    { "id": "iron-deficiency-anemia", "label": "Iron-deficiency anemia" },
-    { "id": "bone-fracture",          "label": "Bone fracture" },
-    { "id": "fever-infection",        "label": "Fever from an infection" },
-    { "id": "arrhythmia",             "label": "Irregular heartbeat (arrhythmia)" },
-    { "id": "osteoporosis",           "label": "Osteoporosis" },
-    { "id": "hypothermia",            "label": "Hypothermia" }
+  "prologue": [
+    "Forty nights ago, a fog rolled into Hollowmere and never left.",
+    "The night market closed. The sun stopped reaching the streets. The clinic's last doctor packed a bag and fled.",
+    "Doctor, thank you for coming. Keep the clinic open at night. Something is wrong with this town, and I need someone who looks for proof. — Mayor Ashgrove"
   ],
-  "cases": [
-    {
-      "id": "vampire-anemia",
-      "patient": {
-        "name": "Count Pallor",
-        "sprite": "vampire",
-        "complaint": "I am always tired, even at midnight. I get out of breath on the castle stairs, and I look paler than usual!"
-      },
-      "findings": {
-        "xray": { "view": "normal", "caption": "Bones look normal." },
-        "stethoscope": { "rhythm": "fast", "bpm": 110, "caption": "Heart is beating fast: 110 BPM." },
-        "thermometer": { "celsius": 36.8, "caption": "Normal temperature." },
-        "microscope": { "view": "anemia", "caption": "Fewer red cells, and they look small and pale." }
-      },
-      "keyEvidence": ["microscope", "stethoscope"],
-      "diagnosis": "iron-deficiency-anemia",
-      "distractors": ["hypothermia", "arrhythmia"],
-      "fact": {
-        "text": "Red blood cells use hemoglobin, which needs iron, to carry oxygen. With too little iron, red cells become small and pale, so the heart beats faster to deliver enough oxygen.",
-        "source": { "org": "TODO verify: MedlinePlus / NHS", "url": "TODO" },
-        "needsReview": true
-      }
-    }
+  "nights": [
+    { "id": 1, "title": "Night 1 · The 41st night of fog", "cases": ["vampire-anemia", "mummy-fracture"],
+      "letter": { "from": "Mayor Ashgrove", "text": "Two patients, two answers. Good work. But more fevers keep coming from Well Lane. Keep your eyes open. — A." } },
+    { "id": 2, "title": "Night 2 · The 42nd night of fog", "cases": ["werewolf-fever", "skeleton-osteoporosis"],
+      "letter": { "from": "(unsigned)", "text": "Ask them where they drink." } },
+    { "id": 3, "title": "Night 3 · The 43rd night of fog", "cases": ["frank-arrhythmia", "ghost-hypothermia"],
+      "letter": { "from": "Mayor Ashgrove", "text": "The council meets at dawn. Bring me your map, Doctor. Tell me what is making Hollowmere sick." } }
+  ],
+  "report": {
+    "q1": { "text": "Where are the fevers coming from?", "answer": "old-well",
+            "options": [ { "id": "old-well", "label": "The Old Well" }, { "id": "market", "label": "The Night Market" }, { "id": "graveyard", "label": "The Graveyard" } ],
+            "hint": "Look at where the square red pins gather. Which place do those patients share?" },
+    "q2": { "text": "Why are more monsters getting weak bones?", "answer": "no-sun",
+            "options": [ { "id": "no-sun", "label": "The fog blocks sunlight, so skin makes less vitamin D" }, { "id": "well-water", "label": "Something in the Old Well water" }, { "id": "lightning", "label": "The lightning storms" } ],
+            "hint": "Read the bone patients' notes. What have they all been missing since the fog came?" },
+    "history": { "text": "In 1854, Dr John Snow mapped cholera cases in Soho, London, and traced them to one water pump on Broad Street. The pump's handle was removed.",
+                 "source": { "org": "TODO verify (museum or university page)", "url": "TODO" }, "needsReview": true }
+  },
+  "endings": {
+    "dawn": "The Old Well is sealed and fresh water comes down from the hills. Lamps are lit in the square, the market reopens, and Grandma Bonnie sits in the first patch of sun in forty-three days.",
+    "partial": "The fevers keep coming from Well Lane. Something on that map still doesn't add up."
+  }
+}
+```
+
+### `townmap.json`
+
+Map-local pixel coordinates for a 432×336 map area.
+
+```json
+{
+  "places": [
+    { "id": "castle-hill", "label": "Castle Hill", "x": 70, "y": 64 },
+    { "id": "lightning-tower", "label": "Lightning Tower", "x": 180, "y": 52 },
+    { "id": "market", "label": "Night Market (closed)", "x": 300, "y": 88 },
+    { "id": "clinic", "label": "Clinic", "x": 214, "y": 176 },
+    { "id": "old-well", "label": "Old Well", "x": 344, "y": 236 },
+    { "id": "well-lane", "label": "Well Lane", "x": 372, "y": 276 },
+    { "id": "old-tombs", "label": "Old Tombs", "x": 120, "y": 200 },
+    { "id": "graveyard", "label": "Graveyard", "x": 80, "y": 276 },
+    { "id": "swamp", "label": "Swamp", "x": 230, "y": 312 }
+  ],
+  "background": [
+    { "type": "fever", "place": "well-lane", "x": 360, "y": 262, "label": "Night 2 · Gorm, troll · 38.9 °C" },
+    { "type": "fever", "place": "well-lane", "x": 384, "y": 250, "label": "Night 2 · Mira, witch · 38.6 °C" },
+    { "type": "fever", "place": "well-lane", "x": 392, "y": 290, "label": "Night 3 · Bram, werewolf · 39.1 °C" },
+    { "type": "fever", "place": "old-well", "x": 330, "y": 252, "label": "Night 3 · Pip, imp · 38.4 °C" },
+    { "type": "fever", "place": "market", "x": 286, "y": 104, "label": "Night 2 · Ivo, ogre · 38.2 °C · filled a bucket at the Old Well" },
+    { "type": "bone", "place": "graveyard", "x": 66, "y": 262, "label": "Night 1 · Rattle, skeleton · wrist fracture · indoors since the fog" },
+    { "type": "bone", "place": "castle-hill", "x": 86, "y": 84, "label": "Night 2 · Old Mossy, troll · aching bones · no sun for weeks" },
+    { "type": "cold", "place": "swamp", "x": 250, "y": 300, "label": "Night 2 · Wisp, ghost · 34.6 °C" },
+    { "type": "cold", "place": "swamp", "x": 212, "y": 326, "label": "Night 3 · Shade, ghost · 34.8 °C" },
+    { "type": "other", "place": "castle-hill", "x": 54, "y": 76, "label": "Night 1 · Igor, butler · tired and pale" }
   ]
 }
 ```
 
-The top-level `diagnoses` list is the single source of truth for diagnosis labels. `ShiftManager.options()` reads from it. The validation script checks that every `diagnosis` id and every entry in `distractors` resolves to an entry in `diagnoses`.
+## Case content (`cases.json`)
 
-Fact text drafts for all cases are in `docs/PRD.md` §9. They stay `needsReview: true` until a human checks the source and fills in the URL.
+All six cases. Clue `supports` lists diagnosis ids. Facts stay `needsReview: true` with `"url": "TODO"` until a human checks a source (task 9.1). Each case has ≥2 supporting clues, at least one from a tool.
+
+### 1. `vampire-anemia` · Count Pallor (vampire) · Castle Hill · Night 1
+
+- **Complaint:** "Forgive the hour, Doctor. I climb the castle stairs and my heart pounds like a drum. And look at me: paler than a fog-ghost."
+- **Questions:**
+  - `diet` "What have you been eating lately?" → "The night market closed when the fog came. I have lived on mushroom broth for weeks." · clue "No market food for weeks" · supports anemia
+  - `onset` "When did this start?" → "Around the time the fog rolled in. Forty nights ago." · clue "Started when the fog arrived" · supports none
+  - `temp` "Do you feel hot or cold?" → "Neither. Just drained, like an empty goblet." · clue "Feels neither hot nor cold" · supports none
+- **Findings:** X-ray normal "Bones look normal" · Stethoscope fast 110 "Heart 110 BPM: fast but steady" (supports anemia) · Thermometer 36.8 "Normal temperature" · Microscope anemia "Red cells look small and pale" (supports anemia)
+- **Diagnosis:** iron-deficiency-anemia · **Distractors:** hypothermia, arrhythmia
+- **Worse:** "Count Pallor sways and sits down hard. 'Was that... really it, Doctor?'"
+- **Fact:** "Red blood cells use hemoglobin, which needs iron, to carry oxygen. With too little iron, red cells become small and pale, so the heart beats faster to deliver enough oxygen."
+- **Pin:** other, x 76, y 70
+
+### 2. `mummy-fracture` · Ramses (mummy) · Old Tombs · Night 1
+
+- **Complaint:** "I tripped on a loose stone in the fog and fell out of my sarcophagus. My left arm hurts when I lift it."
+- **Questions:**
+  - `where` "Where exactly does it hurt?" → "Here, halfway between my shoulder and my elbow. It is swollen under the bandages." · clue "Swollen, painful upper arm" · supports fracture
+  - `sound` "Did you hear anything when you fell?" → "A crack, like a dry twig." · clue "Heard a crack when he fell" · supports fracture
+  - `weak` "Have your bones felt weak before?" → "Never. Three thousand years and not one complaint." · clue "Bones never felt weak before" · supports none
+- **Findings:** X-ray fracture, film `xray-mummy-fracture`, "A gap in the upper-arm bone" (supports fracture), region set on the film · Stethoscope normal 72 · Thermometer 36.9 · Microscope normal
+- **Diagnosis:** bone-fracture · **Distractors:** osteoporosis, arrhythmia
+- **Worse:** "Ramses tries to lift his arm and yelps. Bandages unravel everywhere."
+- **Fact:** "An X-ray shows bones because they absorb more X-rays than soft tissue. A broken bone heals by growing new bone across the gap, and a sling or cast keeps the ends still while it heals."
+- **Pin:** bone, x 126, y 206
+
+### 3. `werewolf-fever` · Lupe (werewolf) · Well Lane · Night 2
+
+- **Complaint:** "Doctor, I am burning up. My whole body aches and I can't stop panting."
+- **Questions:**
+  - `water` "Where do you get your water?" → "From the Old Well, like everyone on Well Lane." · clue "Drinks from the Old Well" · supports none (map clue)
+  - `others` "Is anyone else sick?" → "My neighbour has the same fever. And the troll across the lane." · clue "Neighbours have the same fever" · supports fever-infection
+  - `cold` "Have you been out in the cold fog?" → "No. I have been in bed under three blankets." · clue "Has stayed warm indoors" · supports none
+- **Findings:** X-ray normal · Stethoscope fast 115 "Heart 115 BPM: fast" (supports fever-infection) · Thermometer 39.4 "39.4 °C: fever" (supports fever-infection) · Microscope infection "Many white blood cells" (supports fever-infection)
+- **Diagnosis:** fever-infection · **Distractors:** hypothermia, iron-deficiency-anemia
+- **Worse:** "Lupe's fur stands on end and steam rises off her ears."
+- **Fact:** "A fever, about 38 °C or higher, is one way the body fights an infection. White blood cells multiply to attack the germs, and the heart beats faster when body temperature rises."
+- **Pin:** fever, x 376, y 268
+
+### 4. `skeleton-osteoporosis` · Grandma Bonnie (skeleton) · Graveyard · Night 2
+
+- **Complaint:** "My bones feel brittle, dear. I bumped the gate yesterday and my wrist ached all night."
+- **Questions:**
+  - `sun` "When were you last out in the sunshine?" → "Sunshine? Not since the fog came. Forty nights indoors with my knitting." · clue "No sunlight for forty nights" · supports osteoporosis
+  - `diet` "What do you eat these days?" → "Tea and toast. I can't get milk since the market closed." · clue "Little milk or calcium lately" · supports osteoporosis
+  - `heart` "Does your heart ever race?" → "No, dear. It ticks along like an old clock." · clue "Heart feels steady" · supports none
+- **Findings:** X-ray porous, film `xray-skeleton-osteoporosis`, "Bones look thin and porous" (supports osteoporosis) · Stethoscope normal 68 · Thermometer 36.6 · Microscope normal
+- **Diagnosis:** osteoporosis · **Distractors:** bone-fracture, hypothermia
+- **Worse:** "Grandma Bonnie sighs, and something in her knee goes 'click'."
+- **Fact:** "Bone is living tissue that is rebuilt all the time. In osteoporosis, bones lose density and become thin and porous, so they break more easily. Calcium, vitamin D (made by the skin in sunlight) and exercise help keep bones strong."
+- **Pin:** bone, x 92, y 284
+
+### 5. `frank-arrhythmia` · Franky (Frankenstein's monster) · Lightning Tower · Night 3
+
+- **Complaint:** "Since the last lightning storm my heart goes thump... thump-thump... ... thump."
+- **Questions:**
+  - `pattern` "Does it skip or race?" → "It skips, then rushes, then waits. Like a band with no drummer." · clue "Heart skips, rushes, then waits" · supports arrhythmia
+  - `dizzy` "Do you feel dizzy?" → "A little, right when it skips." · clue "Dizzy when the heart skips" · supports arrhythmia
+  - `fever` "Have you had a fever?" → "No. I am cool as a lab bench." · clue "No fever" · supports none
+- **Findings:** X-ray normal · Stethoscope irregular 78 "Irregular rhythm, about 78 BPM" (supports arrhythmia) · Thermometer 36.7 · Microscope normal
+- **Diagnosis:** arrhythmia · **Distractors:** iron-deficiency-anemia, fever-infection
+- **Worse:** "Franky's bolts spark. The lamp flickers in sympathy."
+- **Fact:** "The heart has a natural pacemaker, the sinoatrial (SA) node, that sends the electrical signal for each beat. An ECG records those signals, and an irregular pattern means the beats are not evenly spaced."
+- **Pin:** other, x 186, y 66 (red herring: not fog-related)
+
+### 6. `ghost-hypothermia` · Boo (ghost) · Swamp · Night 3
+
+- **Complaint:** "I c-can't stop sh-shivering. The f-fog by the swamp is so c-cold."
+- **Questions:**
+  - `outside` "How long were you outside?" → "All night. I got lost in the fog and couldn't find my tree." · clue "Lost in the cold fog all night" · supports hypothermia
+  - `numb` "Do your hands and feet feel numb?" → "I don't have feet. But my edges feel numb." · clue "Edges feel numb" · supports hypothermia
+  - `well` "Did you drink from the Old Well?" → "Ghosts don't drink, Doctor." · clue "Never drank from the Old Well" · supports none
+- **Findings:** X-ray empty "Nothing to see: it's a ghost" · Stethoscope slow 48 "Heart 48 BPM: slow" (supports hypothermia) · Thermometer 34.2 "34.2 °C: too low" (supports hypothermia) · Microscope normal
+- **Diagnosis:** hypothermia · **Distractors:** fever-infection, arrhythmia
+- **Worse:** "Boo turns a shade bluer and frost forms on the window."
+- **Fact:** "Hypothermia means body temperature has dropped below 35 °C. Shivering is the body making heat, and the heart slows as the body gets colder. Doctors warm the body up gradually."
+- **Pin:** cold, x 236, y 318
 
 ## Asset Manifest
 
-All art is original pixel art in the project palette (`.kiro/steering/art-and-audio.md`). Paths are under `public/assets/`.
+Generated per `.kiro/steering/asset-pipeline.md` (Lamplight Gloom, palette in `art-and-audio.md`). Paths under `public/assets/`.
 
-| Key | File | Size | Description |
+| Key | File | Size | Status |
 | --- | --- | --- | --- |
-| patient-vampire | sprites/patients/vampire.png | 48×48 | Pale lavender face, black slicked hair with widow's peak, tired red eyes with dark circles, tiny fangs, high red collar and black cape |
-| patient-vampire-xray | sprites/patients/vampire_xray.png | 48×48 | Same silhouette, dark blue body, normal skull, spine, clavicles, ribs, upper-arm bones |
-| patient-mummy | sprites/patients/mummy.png | 48×48 | Bandaged head and body, yellow glowing eyes in a dark slit, left arm in a blue sling (visual hint) |
-| patient-mummy-xray | sprites/patients/mummy_xray.png | 48×48 | Skeleton with a visible gap and offset in the left upper-arm bone, circled |
-| patient-werewolf | sprites/patients/werewolf.png | 48×48 | Brown fur, pointed ears, pale snout, yellow eyes, flushed red cheeks, a sweat drop, purple plaid shirt |
-| patient-werewolf-xray | … | 48×48 | Normal skeleton, ear silhouette kept |
-| patient-frank | sprites/patients/frank.png | 48×48 | Green flat-top head, stitched scar, neck bolts, dark jacket, small lightning-bolt pin |
-| patient-frank-xray | … | 48×48 | Normal skeleton |
-| patient-skeleton | sprites/patients/skeleton.png | 48×48 | Elderly skeleton with grey hair bun, reading glasses, purple shawl |
-| patient-skeleton-xray | … | 48×48 | Skeleton drawn dimmer with a dotted, porous texture |
-| patient-ghost (stretch) | sprites/patients/ghost.png | 48×48 | White sheet ghost, blue scarf, shiver marks |
-| patient-ghost-xray (stretch) | … | 48×48 | Empty silhouette with "???" |
-| tool-xray / stethoscope / thermometer / microscope / chart | sprites/tools/*.png | 16×16 | Tool tray icons with 1 px outline |
-| blood-normal / anemia / infection | sprites/blood/*.png | 64×64 | Round slide. Normal: many red discs with pale centres. Anemia: fewer, smaller, paler discs. Infection: red discs plus several larger purple-nucleus white cells |
-| ecg-normal / fast / slow / irregular | sprites/ecg/*.png | 96×24 (irregular: 192×24) | Green trace on dark grid; tileable horizontally. The irregular strip is 192 px wide so the repeating boundary is not obvious at typical display sizes, while still tiling correctly in a TileSprite. |
-| bg-clinic | backgrounds/clinic_night.png | 320×180 | Night clinic: moonlit window left, hanging red lamp with soft light cone centre, eye chart, wooden cabinet with jars and a skull ornament right, checker floor, wooden desk along the bottom (tool tray) |
-| ui-panel | sprites/ui/panel.png | 24×24 | 9-slice panel, 8 px corners |
-| ui-button / ui-button-pressed | sprites/ui/button*.png | 24×16 | 9-slice red button |
-| ui-stamp-cured | sprites/ui/stamp_cured.png | ~40×20 | Green rubber stamp "CURED", slightly rotated |
-| ui-xray-lens | sprites/ui/xray_lens.png | 48×48 | Ring with handle, inner radius 20 |
-| ui-heart-full / ui-heart-empty | sprites/ui/heart_*.png | 9×8 | HUD hearts |
-| cover | (repo) docs/cover_1280x720.png | 1280×720 | Devpost/YouTube thumbnail: all patients in a row, title "MONSTER CLINIC", subtitle "NIGHT SHIFT" |
+| patient-vampire / mummy / werewolf | sprites/patients/*_128.png | 768×128 (6 frames) | done |
+| patient-frank / skeleton / ghost | sprites/patients/*_128.png | 768×128 | to add |
+| xray-<caseId> | sprites/xray/*.png | 192×128 | to add |
+| tool-* | sprites/tools/*.png | 32×32 | to add |
+| blood-normal / anemia / infection | sprites/blood/*.png | 96×96 | to add |
+| ecg-normal / fast / slow / irregular | sprites/ecg/*.png | 192×48 (irregular 384×48) | to add |
+| ui-panel, ui-button, ui-card-clue, ui-card-dx, ui-pin, ui-stamp-cured, ui-stamp-worse, ui-heart-full/empty, ui-letter | sprites/ui/*.png | 9-slice / small | to add |
+| bg-clinic, bg-desk, bg-board, bg-townmap, bg-dawn | backgrounds/*.png | 640×360 | to add |
+| cover | docs/cover_1280x720.png | 1280×720 | to add |
 
-Fonts: Orbitron (SIL OFL) for the game name on the title screen only; Nunito (SIL OFL), a plain non-pixel sans-serif, for all other text. Sizes at base resolution: title 14 px, headings and HUD 9 px, body 8 px. Text boxes size themselves to their text. Include the font licence files.
+Fonts: Press Start 2P (titles/labels) and Pixelify Sans (body), both SIL OFL; include licence files.
 
 ## Audio Manifest
 
-All chiptune, original, generated or composed by the team. `.ogg` + `.mp3` in `public/assets/audio/`.
+| Key | Type | Notes |
+| --- | --- | --- |
+| music-night | loop ~35 s | A minor, 110 BPM, triangle bass, 25 % pulse lead, noise hats |
+| music-map | loop ~30 s | slower (90 BPM), sparse arpeggios, fog pad |
+| music-dawn | jingle ~6 s | A major resolve |
+| sfx-ui-click, sfx-tool-pick, sfx-dialog-blip | sfx | short |
+| sfx-patient-arrive | sfx 0.9 s | door bell |
+| sfx-clue | sfx 0.3 s | rising two-note "+ clue" |
+| sfx-xray-scan | sfx 0.8 s | buzz sweep |
+| sfx-heart-normal / fast / slow / irregular | loops | base BPM 72 / 120 / 40 / ~75 |
+| sfx-thermo-beep, sfx-micro-focus | sfx | |
+| sfx-pin, sfx-string | sfx | tick + short stretch |
+| sfx-stamp | sfx 0.4 s | thump |
+| sfx-cured, sfx-worse | sfx | fanfare / wobbly descent |
+| sfx-paper, sfx-letter | sfx | rustle, slide |
+| sfx-map-pin, sfx-ring | sfx | map interactions |
 
-| Key | Type | Length | Description |
-| --- | --- | --- | --- |
-| music-night-shift | music, loop | ~35 s (16 bars, 110 BPM, A minor) | Spooky-cute: triangle bass on roots, 25% pulse lead melody using the harmonic-minor G#, 12.5% pulse arpeggios in bars 9–16, noise hi-hat and kick/snare. Chords: Am F C E · Am Dm E Am · F C Dm E · Am F E Am |
-| music-results | jingle | ~4 s | Short triumphant cadence in A major |
-| sfx-ui-click | sfx | 40 ms | Tiny square tick |
-| sfx-tool-select | sfx | 90 ms | Two-note upward blip |
-| sfx-dialog-blip | sfx | 30 ms | Very short pulse; pitch varied in code per letter |
-| sfx-patient-arrive | sfx | 0.9 s | Doorbell "ding-dong" (E5 → C5) |
-| sfx-xray-on | sfx | 0.3 s | Rising zap |
-| sfx-xray-hum | loop | 1.0 s | Low buzz at 110 Hz with soft tremolo; seamless |
-| sfx-heart-normal | loop | 3.33 s | 4 lub-dub beats at 72 BPM, soft triangle thumps. **Loop base BPM: 72** |
-| sfx-heart-fast | loop | 2.0 s | 4 beats at 120 BPM. **Loop base BPM: 120** |
-| sfx-heart-slow | loop | 3.0 s | 2 beats at 40 BPM. **Loop base BPM: 40** |
-| sfx-heart-irregular | loop | 4.0 s | Uneven gaps between beats. **Loop base BPM: ~75** |
+## Error Handling *(v1, extended)*
 
-**Heartbeat playback rate:** each case keeps its own BPM (110, 115, etc.) and plays the loop for its rhythm at `rate = caseBpm / loopBpm` (e.g. the vampire's 110 BPM plays `sfx-heart-fast` at 110/120 ≈ 0.917). The ECG scroll speed is scaled by the same factor, so the sound, the trace, and the displayed BPM text always agree.
-| sfx-thermo-beep | sfx | 0.5 s | Three short 2 kHz beeps |
-| sfx-micro-focus | sfx | 0.6 s | Upward sweep with two clicks |
-| sfx-correct | sfx | 0.5 s | Rising arpeggio C5–E5–G5–C6 |
-| sfx-wrong | sfx | 0.6 s | Descending two-note buzzer |
-| sfx-cured | sfx | 1.2 s | Mini fanfare + stamp thud |
-| sfx-worse | sfx | 0.8 s | Wobbly descending "uh-oh" |
-
-## Error Handling
-
-- **Asset load failure:** Preload catches `loaderror`, lists the failed key in dev builds, and shows a Retry button.
-- **Invalid case data:** the build fails (zod) and the agent hook reports which case and field. A `TODO` or missing source URL is a hard error in production builds (`NODE_ENV=production`) and a warning in dev builds, so content work can proceed before sources are verified.
-- **Audio locked / unsupported:** AudioManager no-ops silently; captions keep the game playable.
-- **localStorage blocked:** settings fall back to memory.
-- **Portrait orientation:** overlay asks to rotate; the game pauses.
+Asset load failure → Retry. Invalid data → build fails with case/field. Audio locked → silent no-op. Storage blocked → memory fallback. Portrait → rotate overlay. Corrupt save → ignore and start fresh.
 
 ## Testing Strategy
 
-- **Unit (Vitest):** `pointsFor`, °C→°F conversion, `ShiftManager` transitions (correct, wrong, hearts to 0, last case → results), RNG determinism with a fixed seed.
-- **Property-based (fast-check):** see Correctness Properties below; run on every `npm run test`.
-- **Schema test:** load `cases.json`, validate every case, assert all `diagnosis` and `distractors` ids resolve in the top-level `diagnoses` list, and assert no `TODO` URLs in production builds (warning in dev).
-- **E2E smoke (Playwright):** start game, use all four tools on case 1, diagnose, see fact card, finish shift, see results. Screenshots saved for visual review.
-- **Manual QA:** keyboard-only playthrough, muted playthrough, phone in landscape, reduce-motion on.
+- **Unit (Vitest):** scoring, °C→°F, `CaseSession` (2-question limit, tool clue added once, strings toggle, three diagnose outcomes), `StoryManager` (night flow, night-end, report, retry snapshot, closed at 0), save/load.
+- **Property (fast-check):** see below.
+- **Schema test:** every data file validates; production build rejects `TODO` URLs.
+- **E2E (Playwright):** Night 1 case 1 end to end (talk 2, use 2 tools, tie 2 strings, diagnose, fact card), then jump to Town Report via a debug query `?night=3&report=1` and answer both questions.
 
 ## Correctness Properties
 
-1. **Solvable:** for every case, at least one tool in `keyEvidence` has a non-normal finding, and no distractor's own case shares that exact set of abnormal findings.
-2. **Valid options:** for every case and any RNG seed, `options()` returns exactly 3 distinct ids, one of which is the correct diagnosis, and every id resolves to a label in the top-level `diagnoses` list.
-3. **Shift selection:** for any seed, `start()` returns 5 distinct non-stretch cases. With exactly 5 non-stretch cases in the MVP pool, this is always all 5 shuffled; the filter-based logic generalises when more cases are added.
-4. **Score bounds:** for any sequence of diagnoses, `0 ≤ score ≤ 5 × 150` and score only increases on correct answers.
-5. **Hearts:** hearts never go below 0 and decrease by exactly 1 per wrong answer; the shift ends when hearts reach 0.
-6. **Temperature conversion:** for any °C in [30, 45], converting to °F and back stays within 0.1.
-7. **Medical ranges:** every `bpm` is consistent with its rhythm label (normal 60–100, fast > 100, slow < 60), and every temperature caption label matches the reference ranges in `medical-accuracy.md`.
+1. **Solvable:** every case has ≥2 clues supporting its correct diagnosis, ≥1 of them from a tool, and no distractor is supported by ≥2 clues of that case.
+2. **Options:** for any seed, `options()` returns 3 distinct ids from `diagnoses.json`, including the answer.
+3. **Proof rule:** `diagnose(answer)` returns `cured` iff `supportingCount(answer) ≥ 2`, else `needs-proof`; any other id returns `worse`.
+4. **Question limit:** after any sequence of `ask` calls, at most 2 distinct questions are recorded.
+5. **Reputation:** never below 0; decreases by exactly 1 per `worse`; reaching 0 returns `closed`.
+6. **Score bounds:** `0 ≤ score ≤ 6 × 150 + 2 × 200`; score never decreases.
+7. **Retry:** `retryNight()` restores exactly the snapshot taken at that night's start.
+8. **Temperature:** for °C in [30, 45], °C → °F → °C stays within 0.1. *(v1)*
+9. **Medical ranges:** BPM matches the rhythm label (normal 60–100, fast > 100, slow < 60); temperature labels match the reference ranges. *(v1)*
+10. **References:** every story case id, distractor id, clue `supports` id and map pin place exists.

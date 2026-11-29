@@ -1,182 +1,157 @@
-# Monster Clinic: Night Shift — Product Requirements Document
+# Monster Clinic: The Long Fog — Product Requirements Document
 
-**Status:** Draft v1 · **Date:** 25 Nov 2026 · **Target:** Kiroween 2026, Costume Contest category
-**Submission deadline:** Fri 4 Dec 2026, 2:00 pm PST (22:00 UTC)
+**Version:** 2.0 (story redesign, "Option A") · **Date:** 29 Nov 2026
+**Event:** Kiroween 2026 · **Category:** Costume Contest
+**Submission deadline:** Fri 4 Dec 2026, 2:00 pm PST (22:00 UTC) = Sat 5 Dec, 06:00 WITA
+
+> v1 was a 5-patient diagnosis quiz. v2 turns it into a short story-driven mystery: every patient is a clue, and the player solves both each patient's illness and the town's outbreak. Core rules, case data, hooks and the Phaser scaffold from v1 are kept; see `MIGRATION.md`.
 
 ---
 
 ## 1. One-line pitch
 
-You are the night-shift doctor at a clinic for monsters. Examine each patient with real medical tools — X-ray, stethoscope, thermometer, microscope — make the right diagnosis, and learn a real fact about the human body with every cure.
+A fog has covered the monster town of Hollowmere for forty nights. As the new night doctor, you question patients, examine them with real medical tools, pin the evidence on a board to make each diagnosis, and finally map every case to find what is making the town sick.
 
-## 2. Problem
+## 2. Why this design
 
-- Human-body science (blood, bones, heart, immunity) is taught as diagrams and vocabulary lists. Students memorise terms but rarely practise *reasoning from evidence*, which is what doctors and scientists actually do.
-- Educational games about the body tend to be quizzes with a medical skin: they test recall, not observation.
-- Real medical cases are not suitable for a kids' game: they can be frightening, and getting them slightly wrong is risky.
-
-## 3. Solution and twist
-
-A short, replayable **diagnosis game** where the player gathers evidence before deciding:
-
-1. A monster patient arrives with a complaint ("I feel so tired and cold…").
-2. The player chooses which tools to use. Each tool reveals a finding: an X-ray seen through a moving lens, a heartbeat heard and drawn as an ECG, a temperature reading, a blood smear under a microscope.
-3. The player picks a diagnosis from a chart of three options.
-4. The patient is cured (or gets worse), and a **fact card** explains the real science behind the case.
-
-**Twist:** the patients are fictional monsters (a pale vampire with anemia, a mummy with a broken arm), so the tone stays playful and safe, while every finding and fact is real human physiology.
-
-## 4. Target users
-
-| User | Need |
+| v1 problem | v2 answer |
 | --- | --- |
-| Students aged 10–14 (primary) | A fun way to understand how the body works and to practise evidence-based reasoning |
-| Science teachers | A 10-minute classroom activity that runs in any browser, no install, no account |
-| Curious adults and families | A short, charming game to play together |
+| Felt like a quiz: pick 1 of 3 | Diagnosis needs proof: tie at least two supporting clues on an evidence board |
+| No reason to care about the next patient | One mystery across 3 nights; each patient adds a piece |
+| Patients were interchangeable | Each patient lives somewhere on the town map and has a story reason to be sick |
+| Science stayed at the individual level | Night 3 adds epidemiology: find an outbreak source from a map, like Dr John Snow in London, 1854 |
+| Looked "for kids" | Moodier art (Lamplight Gloom), mystery tone, grown-up humour; still friendly and non-gory |
 
-## 5. Goals and non-goals
+## 3. Audience
 
-**Goals**
-- A complete night shift (5 patients) is playable in about 8–10 minutes, on desktop and phone.
-- Every case can be solved only by reading the evidence, not by guessing from the monster's appearance alone.
-- Every fact shown is accurate and traceable to a reputable source.
-- The 8-bit Halloween look is polished and the spooky elements *are* the mechanics (the X-ray lens, the patient getting worse).
+- **Primary:** curious players 12+ and adults (including the judges) who like cosy mysteries and short narrative games.
+- **Secondary:** science teachers looking for a 15-minute classroom activity about evidence-based reasoning.
+- No accounts, no personal data, free in any modern browser.
 
-**Non-goals**
-- Not a medical tool and not medical advice. No real symptom checking.
-- No accounts, no backend, no personal data collection.
-- No multiplayer in this version.
+## 4. Story
 
-## 6. Core gameplay loop
+**Setting:** Hollowmere, a small town of monsters in a valley. Forty nights ago a thick fog rolled in and never left. The night market closed, sunlight stopped reaching the streets, and the clinic is busier than ever.
+
+**Player:** the new night doctor, hired by the Mayor (a tired old bat, Mayor Ashgrove).
+
+**Two hidden threads:**
+1. **The Old Well.** Monsters on Well Lane keep getting fevers. The well's water is contaminated. (Outbreak source.)
+2. **The fog itself.** It blocks the sun and chills the air. Bones weaken because skin makes vitamin D in sunlight; cold patients come from the swamp fog. The closed market also changed what monsters eat.
+
+**Beats:**
+
+| When | Beat |
+| --- | --- |
+| Prologue (3 short panels) | Arrival in the fog. The Mayor's letter: "Keep the clinic open. Something is wrong with this town." |
+| Night 1 | Count Pallor (anemia), Ramses (fracture). End: the Mayor's second letter mentions "more fevers on Well Lane". |
+| Night 2 | Lupe (fever), Grandma Bonnie (osteoporosis). End: an unsigned note slipped under the door: "Ask them where they drink." |
+| Night 3 | Franky (arrhythmia, a red herring), Boo (hypothermia). Then the **Town Report**. |
+| Ending | Correct report: the well is sealed, lamps are lit in the square, the fog thins at dawn. Partial: the fevers continue; the player is invited to look at the map again. |
+
+## 5. Core loop (per patient)
 
 ```
-Patient arrives → reads complaint → chooses tools (any order, any number)
-→ opens diagnosis chart → picks 1 of 3 → outcome + fact card → next patient
+Arrive → TALK (choose 2 of 3 questions) → EXAMINE (4 tools on the desk)
+→ EVIDENCE BOARD (tie clues to a diagnosis, need ≥2 supporting) → DIAGNOSE
+→ outcome + FACT CARD → next patient
 ```
 
-- **Night shift:** 5 patients drawn from the case pool. The player starts with 3 hearts (clinic reputation).
-- **Wrong diagnosis:** the patient "gets worse" (short animation), the player loses 1 heart, sees the correct answer and the fact card. Losing all hearts ends the shift early.
-- **Scoring:** 100 points per correct diagnosis. **Sharp Eye bonus** (+50) when solved with 2 tools or fewer. **Perfect Shift** badge when all 5 are correct.
-- **Results screen:** score, badges, the conditions learned, a "Play again" button, and a shareable result card.
+- **Talk:** the patient's complaint, then 3 questions; only 2 can be asked. Each answer may add a clue card.
+- **Examine:** desk view. Click a tool to pick it up; its finding is written on the patient chart and added as a clue card. Tools: X-ray film (on a lightbox), stethoscope (heartbeat + ECG), thermometer, microscope (blood smear).
+- **Evidence board:** all clue cards for this patient. Pick a clue, then a diagnosis card, to tie a red string. Each diagnosis shows how many strings it has.
+- **Diagnose:** press Diagnose on one card.
+  - Correct with ≥2 supporting strings → **CURED** stamp, points, fact card.
+  - Correct with <2 supporting strings → no penalty; the patient asks for more proof.
+  - Wrong → the patient "gets worse" (funny animation), lose 1 reputation heart, the correct answer and fact card are shown.
 
-## 7. Tools
+## 6. Town Report (end of Night 3)
 
-| Tool | Interaction | What it shows |
-| --- | --- | --- |
-| X-ray | Drag a circular lens over the patient; the skeleton shows inside the lens | Bones: normal, broken, or porous |
-| Stethoscope | Place on chest; heartbeat plays | Heart rhythm as sound + animated ECG strip + BPM text |
-| Thermometer | Tap; short beeps; reading appears | Body temperature in °C (°F toggle) |
-| Microscope | Tap; a blood smear focuses in | Red blood cells and white blood cells |
-| Diagnosis chart | Opens a clipboard with 3 options | The decision |
+- The town map shows a pin for every case in the clinic logbook: the player's 6 patients plus 10 background cases from other nights.
+- Layers can be toggled: fever, bone, cold, fog.
+- Two questions:
+  1. "Where are the fevers coming from?" → **The Old Well** (vs Night Market, Graveyard).
+  2. "Why are more monsters getting weak bones?" → **The fog blocks sunlight, so skin makes less vitamin D** (vs Old Well water, lightning storms).
+- Real-history card: Dr John Snow mapped cholera cases in London in 1854 and traced them to one water pump on Broad Street.
 
-## 8. Patients (MVP case pool)
+## 7. Patients (6 cases)
 
-All findings follow normal adult human physiology. Normal resting heart rate is about 60–100 BPM; normal body temperature is about 37 °C.
+| Night | Patient | Lives at | Diagnosis | Key evidence |
+| --- | --- | --- | --- | --- |
+| 1 | Count Pallor (vampire) | Castle Hill | Iron-deficiency anemia | Fast heart, small pale red cells, no market food |
+| 1 | Ramses (mummy) | Old Tombs | Bone fracture | Gap in the upper-arm bone on X-ray, heard a crack |
+| 2 | Lupe (werewolf) | Well Lane | Fever from an infection | 39.4 °C, many white blood cells, drinks from the Old Well |
+| 2 | Grandma Bonnie (skeleton) | Graveyard | Osteoporosis | Porous bones on X-ray, no sunlight for 40 nights |
+| 3 | Franky (Frankenstein's monster) | Lightning Tower | Arrhythmia | Irregular heartbeat on ECG |
+| 3 | Boo (ghost) | Swamp | Hypothermia | 34.2 °C, slow heart, lost in the cold fog all night |
 
-| # | Patient | Complaint | X-ray | Heart | Temp | Blood | Diagnosis |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Count Pallor (vampire) | "So tired, so pale, out of breath on the stairs" | Normal | Fast, ~110 BPM | 36.8 °C | Fewer, smaller, paler red cells | Iron-deficiency anemia |
-| 2 | Ramses (mummy) | "Fell out of my sarcophagus, arm hurts" | Broken upper-arm bone | Normal, ~72 | 36.9 °C | Normal | Bone fracture |
-| 3 | Lupe (werewolf) | "Hot, achy, sore throat after the full moon" | Normal | Fast, ~115 | 39.4 °C | Many white cells | Fever from an infection |
-| 4 | Franky (Frankenstein's monster) | "My heart skips since the last lightning storm" | Normal | Irregular | 36.7 °C | Normal | Irregular heartbeat (arrhythmia) |
-| 5 | Grandma Bonnie (skeleton) | "My bones feel fragile lately" | Bones look porous, less dense | Normal, ~68 | 36.6 °C | Normal | Osteoporosis |
-| 6 | Boo (ghost) — stretch | "I can't stop shivering" | Nothing to see (it's a ghost) | Slow, ~48 | 34.2 °C | Normal | Hypothermia |
+Full dialogue, findings and fact drafts: `.kiro/specs/monster-clinic/design.md` → Case content.
 
-Each case lists 2 distractor diagnoses taken from the other cases.
+## 8. Progress, score and failure
 
-## 9. Fact cards (content to verify before shipping)
+- **Reputation:** 3 hearts. Lose 1 per wrong diagnosis. At 0: "Clinic Closed" screen, retry from the start of that night.
+- **Score:** 100 per cured patient, +50 **Sharp Eye** when solved with 2 tools or fewer, +200 per correct Town Report answer.
+- **Badges (end screen):** Perfect Night (both patients cured in one night, first try), Outbreak Solver (both report answers right).
+- **Length:** about 15–20 minutes for a full run.
 
-| Case | Real fact (draft) |
+## 9. Design direction
+
+- **Art style:** Lamplight Gloom pixel art (muted palette, coloured outlines, warm lamp rim light). Base resolution **640×360**, scaled by whole numbers.
+- **Patients:** 128×128 sprite sheets with a 6-frame "feeling unwell" idle (sweat, wincing, droopy eyelids, panting) that matches each illness.
+- **Spooky as function:** the fog drifts over the town map and hides pins until layers are toggled; the lamp flickers when a patient gets worse; strings snap tight when tied; stamps thump.
+- **Micro-interactions:** buttons nudge on hover and press down on click (stepped, never smooth), cards lift and tilt, strings draw in, clue chips pop in, typewriter dialogue, chart lines "handwrite" in.
+- **Never gory.** No blood splatter or death. Fear is cosy, not shocking.
+
+## 10. Audio direction
+
+Original chiptune only. Night music loop (minor, ~110 BPM), a calmer map theme, jingles for cure and ending. Diegetic tool sounds, string pin "tick", stamp "thump", paper rustle, letter slide. Everything audible has a visual equivalent, so the game is fully playable muted.
+
+## 11. Accessibility
+
+Mouse, touch and keyboard only. Heart rhythm shown as ECG + BPM text. Findings never by colour alone. Reduce-motion option. Text size option. Contrast at least 4.5:1. Touch targets at least 24×24 px at 320-equivalent scale (48 device px).
+
+## 12. Platforms and constraints
+
+Static site (Vite + Phaser 3 + TypeScript), desktop and mobile landscape, under 8 MB of assets, first load under 3 s. Must stay online and free until judging ends (29 Jan 2027).
+
+## 13. Kiroween fit
+
+| Criterion (20% each) | How we score |
 | --- | --- |
-| Anemia | Red blood cells use hemoglobin, which needs iron, to carry oxygen. Without enough iron, red cells become smaller and paler, so the body gets less oxygen and the heart beats faster to compensate. |
-| Fracture | An X-ray shows bones because they absorb more X-rays than soft tissue. A broken bone heals by forming a "callus" of new bone; a cast or sling keeps the ends still while it heals. |
-| Fever | A fever (about 38 °C or higher) is one way the immune system fights infection. White blood cells multiply to attack germs. |
-| Arrhythmia | The heart has its own natural pacemaker, the sinoatrial (SA) node, which sends electrical signals that set the beat. An ECG records those signals; an irregular pattern can mean the signals are not firing evenly. |
-| Osteoporosis | Bones are living tissue that is constantly rebuilt. In osteoporosis, bone loses density and becomes more porous and fragile. Calcium, vitamin D and weight-bearing exercise help keep bones strong. |
-| Hypothermia | Hypothermia means body temperature below 35 °C. The body shivers to make heat, and the heart rate slows as it gets colder. It is treated by warming the body gradually. |
+| Potential Impact | Teaches evidence-based reasoning and basic epidemiology with real, sourced facts |
+| Technological Implementation | Spec-driven build; steering incl. medical-accuracy and asset contract; hooks; property tests; generator-based asset pipeline run by Kiro |
+| Design | Cohesive pixel style where spooky elements are mechanics; micro-interactions |
+| Innovation / Idea | Doctor for monsters + outbreak mystery solved on a map |
+| Presentation | 2:30 video: one full patient, the evidence board, the map reveal, then the Kiro workflow |
 
-Every fact must be checked against a reputable source (e.g. NHS, MedlinePlus/NIH, Mayo Clinic) and the source URL stored with the case. See `.kiro/steering/medical-accuracy.md`.
+Bonus targets: Best Demo, Bonus Blog Prize, Social Blitz (Best Student Project if all members are students).
 
-## 10. Design direction
+## 14. Scope
 
-- **Look:** 8-bit pixel art, 320×180 base resolution scaled by whole numbers. Limited palette (see `design.md`). Halloween "cute-spooky", never gory.
-- **Mood:** a cosy clinic at midnight — moonlit window, hanging lamp, jars on shelves. Patients are funny, not frightening.
-- **Spooky as function:** the X-ray lens is a flashlight in the dark; a wrong diagnosis makes the lamp flicker and the patient turn greener; a cure stamps "CURED" with a jingle.
-- **Type:** a plain, non-pixel sans-serif (Nunito, OFL) for in-game text; Orbitron (OFL) for the game name; minimum 8 px at base resolution.
+**Must ship:** prologue, 3 nights × 2 patients, Talk/Examine/Evidence loop, fact cards, night-end letters, Town Report with map, two endings, reputation and score, music + SFX, settings, keyboard/touch, deploy.
+**Stretch:** share card, extra language (Indonesian), teacher mode, more background cases.
+**Cut:** Inner Voyage (organ levels), multiplayer, accounts.
 
-## 11. Audio direction
+## 15. Timeline
 
-- Chiptune only (square, triangle, noise channels), all original.
-- One looping background track (spooky-cute, minor key, ~110 BPM) plus short jingles for cure and end of shift.
-- Diegetic tool sounds: X-ray hum, heartbeat loops at four rhythms, thermometer beeps, microscope focus.
-- Every sound that carries information has a visual equivalent (captions/ECG), so the game is fully playable muted.
-
-## 12. Accessibility
-
-- Fully playable with mouse, touch, or keyboard only.
-- Heart rhythm is shown as ECG + BPM text, not only sound.
-- Abnormal X-ray findings are marked by shape (gap, ring), not colour alone.
-- Reduce-motion option disables flicker and screen shake.
-- Text size option; high-contrast text on all panels.
-
-## 13. Platforms and constraints
-
-- Runs in modern desktop and mobile browsers; landscape layout, works at 360 px wide in landscape.
-- Static site (no backend), deployable to Vercel or GitHub Pages.
-- First load under 3 seconds on a normal connection; total assets under 5 MB.
-- Must stay online and free to test until judging ends (29 Jan 2027).
-
-## 14. Kiroween 2026 fit
-
-**Category:** Costume Contest (any app with a haunting, polished UI where spooky elements enhance function).
-
-| 2026 criterion (20% each) | How Monster Clinic scores |
+| Date (WITA) | Milestone |
 | --- | --- |
-| Potential Impact | Teaches evidence-based reasoning about the human body; free, no install, classroom-ready |
-| Technological Implementation | Specs, steering, hooks, MCP and property-based tests used deliberately (see §15) |
-| Design | Cohesive 8-bit look; spooky elements are game mechanics; accessible |
-| Innovation / Idea | "Doctor for monsters": fictional patients, real physiology, diagnosis by evidence |
-| Presentation | 2:30 demo video showing one full case end to end, then the Kiro workflow |
+| Sun 29 Nov | Load v2 docs into Kiro, migrate base resolution, update types/data |
+| Mon 30 Nov | StoryManager, Talk view, Examine desk |
+| Tue 1 Dec | Evidence board, fact card, night end; remaining patient sprites |
+| Wed 2 Dec | Town map + report + endings; audio |
+| Thu 3 Dec | Settings, accessibility, deploy, fact-source check, playtest, blog + social post |
+| Fri 4 Dec | Video, Devpost write-up, **submit before 20:00 WITA** |
+| Sat 5 Dec 06:00 | Deadline (buffer only) |
 
-Bonus targets: Best Demo, Bonus Blog Prize, Social Blitz (and Best Student Project if every team member is a student).
-
-## 15. Kiro usage plan
-
-- **Specs:** this feature spec (`.kiro/specs/monster-clinic/`) drives implementation task by task.
-- **Steering:** product, tech, structure, medical-accuracy (applies only to case data), art-and-audio style.
-- **Hooks:** (1) on save of case data → validate schema, distractors and sources; (2) on save of a scene → run related tests; (3) manual hook → regenerate README "Conditions covered" table from case data.
-- **MCP:** Context7 for accurate Phaser docs; a browser MCP (Playwright or Chrome DevTools) for screenshot QA of each scene.
-- **Property-based tests (fast-check):** every case is solvable from its findings, distractors are unique and never equal the answer, every case has a source.
-
-## 16. Scope
-
-**MVP (must ship):** title screen, 5 cases (1–5), 4 tools, diagnosis, fact cards, hearts, scoring, results, music + SFX, mute, keyboard/touch, deploy.
-**Stretch:** ghost case, °F toggle, share card image, teacher mode (choose cases), extra languages.
-
-## 17. Timeline (9 days)
-
-| Date | Milestone |
-| --- | --- |
-| Wed 25 Nov | Request 4,000 Kiro credits (deadline 1 Dec, 12:00 PT). Repo, steering, spec in Kiro. Project scaffold. |
-| Thu 26 Nov | Asset pipeline: palette, patients + X-ray versions, background, tool icons |
-| Fri 27 Nov | Clinic scene: patient arrival, dialog, X-ray lens |
-| Sat 28 Nov | Stethoscope/ECG, thermometer, microscope |
-| Sun 29 Nov | Diagnosis chart, outcomes, fact cards, hearts, scoring, results |
-| Mon 30 Nov | Audio (SFX + music), settings, accessibility |
-| Tue 1 Dec | Property tests, hooks, deploy; publish blog post + social post |
-| Wed 2 Dec | Playtest with 3 people outside the team; fix; verify fact sources |
-| Thu 3 Dec | Record video, write Devpost write-up, **submit** |
-| Fri 4 Dec | Buffer only (deadline 22:00 UTC) |
-
-## 18. Risks
+## 16. Risks
 
 | Risk | Mitigation |
 | --- | --- |
-| A medical fact is wrong | Steering rule + validation hook + source URL required per case; final manual check on 2 Dec |
-| Scope creep | Ghost case and share card are stretch only |
-| Audio autoplay blocked | Audio unlocks on the first click on the title screen |
-| Looks like "just another quiz" | Lead the demo with the X-ray lens and the evidence-gathering, not the multiple choice |
+| Scope too large for 5 days | Reuse v1 core and data; map is one static scene; cut stretch first |
+| Wrong medical fact | medical-accuracy steering + validation hook + human source check (task 9.1) |
+| Kiro credits run out | Small sessions, one task each; generator script does the art |
+| Assets look inconsistent | One style, one generator, one palette; asset contract in steering |
 
-## 19. Disclaimer (shown in game)
+## 17. Disclaimer (title and end screens)
 
 "Monster Clinic is a game for learning. It is not medical advice. If you feel unwell, talk to a real doctor."
