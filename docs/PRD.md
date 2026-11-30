@@ -95,7 +95,7 @@ Full dialogue, findings and fact drafts: `.kiro/specs/monster-clinic/design.md` 
 
 ## 9. Design direction
 
-- **Art style:** Lamplight Gloom pixel art (muted palette, coloured outlines, warm lamp rim light). Base resolution **640×360**, scaled by whole numbers.
+- **Art style:** Lamplight Gloom pixel art (muted palette, coloured outlines, warm lamp rim light). Base resolution **640×360**, drawn at final size. The game fills the window at 16:9; the canvas is rendered at a whole multiple of the base size.
 - **Patients:** 128×128 sprite sheets with a 6-frame "feeling unwell" idle (sweat, wincing, droopy eyelids, panting) that matches each illness.
 - **Spooky as function:** the fog drifts over the town map and hides pins until layers are toggled; the lamp flickers when a patient gets worse; strings snap tight when tied; stamps thump.
 - **Micro-interactions:** buttons nudge on hover and press down on click (stepped, never smooth), cards lift and tilt, strings draw in, clue chips pop in, typewriter dialogue, chart lines "handwrite" in.

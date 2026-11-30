@@ -9,6 +9,13 @@ Art is produced by generator scripts, not drawn by the agent one pixel at a time
 
 ## Source of truth
 
+- Layout reference: the storyboard in docs/concept/ (page1 = Talk, page2 = Evidence board, page3 = Town map). Storyboard pixels ÷ 4 = base pixels.
+- Shared drawing helpers (palette, rect/circle/dither/outline/text) live in 	ools/pixlib.py.
+- 	ools/gen_backgrounds.py writes ackgrounds/*.png. 	ools/gen_items.py writes tools, X-ray, blood, ECG and UI. 
+pm run gen:assets runs both.
+- 	ools/contact_sheet.py (
+pm run gen:contact-sheet) writes review sheets to docs/previews/.
+
 - `tools/gen_patients.py` draws every patient from simple shapes and writes sprite sheets.
   - Shipped style and size: `npm run gen:sprites` → `python3 tools/gen_patients.py public/assets/sprites/patients` (defaults: `--style gloom --sizes 128`).
   - All options for reference: `python3 tools/gen_patients.py docs/art-options --style all --sizes 64,128`.
@@ -41,12 +48,12 @@ Art is produced by generator scripts, not drawn by the agent one pixel at a time
 
 | Asset | Size | Notes |
 | --- | --- | --- |
-| X-ray films `sprites/xray/<caseId>.png` | 192×128 | normal skeleton bust; fracture = visible gap + ring; osteoporosis = dotted bone; ghost = empty film with "???" |
-| Tool icons `sprites/tools/*.png` | 32×32 | xray, stethoscope, thermometer, microscope |
-| Blood smears `sprites/blood/{normal,anemia,infection}.png` | 96×96 | anemia: fewer, smaller, paler red cells; infection: purple-nucleus white cells |
+| X-ray films `sprites/xray/<caseId>.png` | 256×160 | normal skeleton bust; fracture = visible gap + ring; osteoporosis = dotted bone; ghost = empty film with "???" |
+| Tool icons `sprites/tools/<id>.png` | 64×64 | xray, stethoscope, thermometer, microscope (chart 32×32) |
+| Blood views `sprites/blood/{normal,anemia,infection}.png` | 128×128, round | anemia: fewer, smaller, paler red cells; infection: purple-nucleus white cells |
 | ECG strips `sprites/ecg/*.png` | 192×48 (irregular 384×48) | tileable |
-| Clue card frame, diagnosis card, pin, stamps (CURED, DIAGNOSED) | 9-slice | |
-| Backgrounds `backgrounds/*.png` | 640×360 | clinic (talk), desk (examine), corkboard (evidence), town map (with places from design.md), ending dawn |
+| UI: panel, panel_dark, buttons (4 states), tabs (2), clue and diagnosis cards, letter paper | 9-slice sources, 16–48 px | insets 6–8 px |
+| Backgrounds `backgrounds/*.png` | 640×360 | clinic (talk), desk (examine), board (evidence), town map (no fog or pins baked in), title, dawn (ending) |
 
 ## Loading in Phaser
 

@@ -7,7 +7,7 @@ fileMatchPattern: "{public/assets/**,tools/**,src/scenes/**,src/views/**,src/ui/
 
 ## Chosen style: Lamplight Gloom
 
-- Pixel art, base resolution 640×360, whole-number scaling only.
+- Pixel art, base resolution 640×360. Draw at final size (no upscaled small art). Detail target is about 2× the pixel density of the storyboard in `docs/concept/`.
 - Muted, hue-shifted palette: shadows lean violet, highlights lean warm lamp yellow.
 - **Coloured "sel-out" outlines** (a darker shade of the neighbouring colour), not pure black, on characters.
 - Warm rim light on the left edge of characters (the clinic lamp is upper left).
