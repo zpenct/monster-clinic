@@ -3,26 +3,38 @@ import './style.css';
 import { Boot } from './scenes/Boot';
 import { Preload } from './scenes/Preload';
 import { Title } from './scenes/Title';
+import { Prologue } from './scenes/Prologue';
+import { NightCard } from './scenes/NightCard';
 import { Clinic } from './scenes/Clinic';
+import { EvidenceBoard } from './scenes/EvidenceBoard';
 import { FactCard } from './scenes/FactCard';
+import { NightEnd } from './scenes/NightEnd';
+import { TownMap } from './scenes/TownMap';
 import { Results } from './scenes/Results';
 import { CursorManager } from './ui/CursorManager';
-import { integerScaleFactor, integerScaleSize } from './ui/integerScale';
+import { fitSize, isExactScale, renderFactor } from './ui/integerScale';
 import { BASE_SIZE, renderScale, setRenderScale } from './ui/renderScale';
 
 /**
- * Size #game to a whole multiple of the base resolution (FIT then fills it) and
- * pick the matching canvas render scale.
+ * Show the game in the largest 16:9 box that fits the window and render the
+ * canvas at a whole multiple of 640x360 (see integerScale.ts).
  */
 function sizeGameContainer(): void {
   const available = { width: window.innerWidth, height: window.innerHeight };
-  setRenderScale(integerScaleFactor(BASE_SIZE, available, window.devicePixelRatio));
+  const ratio = window.devicePixelRatio;
+  setRenderScale(renderFactor(BASE_SIZE, available, ratio));
 
   const container = document.getElementById('game');
   if (!container) return;
-  const { width, height } = integerScaleSize(BASE_SIZE, available, window.devicePixelRatio);
+  const { width, height } = fitSize(BASE_SIZE, available);
   container.style.width = `${String(width)}px`;
   container.style.height = `${String(height)}px`;
+  // Crisp nearest-neighbour only when each canvas pixel maps to whole screen pixels;
+  // otherwise let the browser smooth the small downscale.
+  const canvas = container.querySelector('canvas');
+  if (canvas) {
+    canvas.style.imageRendering = isExactScale(BASE_SIZE, available, ratio) ? 'pixelated' : 'auto';
+  }
 }
 
 sizeGameContainer();
@@ -40,7 +52,7 @@ const config: Phaser.Types.Core.GameConfig = {
   },
   // Hide the default Phaser cursor — we handle it in CSS.
   disableContextMenu: false,
-  scene: [Boot, Preload, Title, Clinic, FactCard, Results],
+  scene: [Boot, Preload, Title, Prologue, NightCard, Clinic, EvidenceBoard, FactCard, NightEnd, TownMap, Results],
 };
 
 const game = new Phaser.Game(config);
@@ -50,10 +62,18 @@ window.addEventListener('resize', () => {
   // The scale manager lays out from the cached parent size, so re-measure first.
   game.scale.getParentBounds();
   game.scale.setGameSize(BASE_SIZE.width * renderScale(), BASE_SIZE.height * renderScale());
+  sizeGameContainer();
 });
+
+if (import.meta.env.DEV) {
+  void import('./devTools').then((m) => {
+    m.installDevTools(game);
+  });
+}
 
 // Initialise cursor manager once Phaser has created its canvas.
 game.events.once(Phaser.Core.Events.READY, () => {
+  sizeGameContainer();
   CursorManager.init(game);
   // Start with default pixel cursor.
   CursorManager.set('default');
