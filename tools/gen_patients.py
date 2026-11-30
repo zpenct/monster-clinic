@@ -40,7 +40,7 @@ BASE = {
     # skeleton (osteoporosis)
     "bone": "#f2efe4", "bone2": "#cfc8b4", "purple": "#9b5de5", "purple2": "#6a3fb0", "paper3": "#8f8270",
     # ghost (hypothermia)
-    "pale": "#e6e1ef", "pale2": "#b9b0cf", "blue": "#4cc9f0", "blue2": "#2a7fb0",
+    "pale": "#e6e1ef", "pale2": "#b9b0cf", "iceblue": "#cfe6f4", "frost": "#e8f6ff", "blue": "#4cc9f0", "blue2": "#2a7fb0",
     # UI/shared
     "white": "#fff7e8", "ink": "#1a1423", "yellow": "#ffd23f", "cream": "#fff7e8",
     # Palette colors from art-and-audio.md
@@ -195,7 +195,7 @@ def mummy(f, size):
     drop = [None, None, 16, 18.5, 21, None][f]
     S = [
         E(32, 60, 27, 13, "band", p=3),
-        E(32, 41, 4.5, 6, "band", p=4),
+        E(32, 42, 8, 8, "band", p=3.5),
         E(hx, hy, 12.5, 14.5, "band"),
     ]
     for i, y in enumerate((12, 16.5, 31, 35)):
@@ -273,147 +273,154 @@ def werewolf(f, size):
 
 
 def frank(f, size):
-    """Frankenstein's monster (arrhythmia): green flat-top head, scar with stitches,
-    neck bolts, dark jacket. Small heart on chest blinks off-beat (F1, F2, F4 only),
-    eyes widen on F3."""
-    hx, hy = 32, 24
-    # green flat-top head
+    """Franky (arrhythmia): green flat-top head joined to the body by a thick neck,
+    stitched scar, neck bolts, dark jacket. A small heart on the chest blinks
+    off-beat (F1, F2, F4 only); eyes widen on the skipped beat (F3)."""
+    hx, hy = 32, 22
+    wide = f == 3
     S = [
-        E(hx, hy - 8, 13, 15, "green", p=3.2),
-        E(hx, hy - 16, 13, 4, "green2", p=2.5, shade=False, flat=True),  # flat top
-        # dark jacket
-        E(32, 50, 27, 13, "night2", p=3),
-        # stitched scar across forehead
-        P([(hx - 7, hy - 11), (hx - 4, hy - 12), (hx - 1, hy - 11), (hx + 2, hy - 12), (hx + 5, hy - 11)], "ink", flat=True),
-        # neck bolts
-        E(hx - 13, hy + 3, 1.8, 2.2, "paper3", shade=False, flat=True),
-        E(hx + 13, hy + 3, 1.8, 2.2, "paper3", shade=False, flat=True),
+        E(32, 60, 27, 14, "night2", p=3),
+        P([(24, 45), (32, 62), (40, 45)], "paper3", flat=True),
+        P([(17, 46), (25, 45), (32, 64), (20, 64)], "night1"),
+        P([(47, 46), (39, 45), (32, 64), (44, 64)], "night1"),
+        E(32, 41, 7.5, 7.5, "green2", p=3),
+        E(hx - 9.5, 41, 2.1, 2.6, "paper3", shade=False, flat=True),
+        E(hx + 9.5, 41, 2.1, 2.6, "paper3", shade=False, flat=True),
+        P([(hx - 12.5, 40), (hx - 8, 40), (hx - 8, 42), (hx - 12.5, 42)], "paper3", flat=True),
+        P([(hx + 8, 40), (hx + 12.5, 40), (hx + 12.5, 42), (hx + 8, 42)], "paper3", flat=True),
+        E(hx - 14.2, 22, 2, 3.2, "green2"),
+        E(hx + 14.2, 22, 2, 3.2, "green2"),
+        E(hx, hy, 14.5, 16.5, "green", p=3.0),
+        E(hx, hy - 11.5, 14.8, 6, "vhair", p=2.6),
+        P([(hx - 14, hy - 8), (hx - 6, hy - 6), (hx, hy - 9), (hx + 6, hy - 6), (hx + 14, hy - 8),
+           (hx + 14, hy - 12), (hx - 14, hy - 12)], "vhair", flat=True, level=1),
+        # scar with stitches
+        P([(hx - 8, hy - 4.2), (hx + 8, hy - 4.2), (hx + 8, hy - 3), (hx - 8, hy - 3)], "ink", flat=True),
     ]
-    # eyes (black pupils with sclera)
-    for ex, widened in ((hx - 5.5, f == 2), (hx + 5.5, f == 2)):
-        ey = hy - 2
-        if widened:
-            S += [
-                E(ex, ey, 3.2, 3.5, "white", shade=False, flat=True),
-                E(ex, ey, 1.5, 1.8, "ink", shade=False, flat=True),
-            ]
-        else:
-            S += [
-                E(ex, ey, 2.8, 3.2, "white", shade=False, flat=True),
-                E(ex, ey, 1.2, 1.5, "ink", shade=False, flat=True),
-            ]
-    # mouth (stitched grin)
+    for sx in (-6, -2, 2, 6):
+        S.append(P([(hx + sx - 0.5, hy - 6), (hx + sx + 0.5, hy - 6), (hx + sx + 0.5, hy - 1.4), (hx + sx - 0.5, hy - 1.4)], "ink", flat=True))
+    for ex in (hx - 5.5, hx + 5.5):
+        ey = hy + 2
+        rr = 3.4 if wide else 2.8
+        S += [
+            P([(ex - 3.6, ey - 3.8), (ex + 3.6, ey - 3.8), (ex + 3.6, ey - 2.8), (ex - 3.6, ey - 2.8)], "ink", flat=True),
+            E(ex, ey, rr, rr + 0.5, "white", shade=False, flat=True),
+            E(ex + (0.3 if wide else 0), ey + 0.2, 1.1 if wide else 1.4, 1.1 if wide else 1.6, "ink", shade=False, flat=True),
+        ]
     S += [
-        P([(hx - 3, hy + 6), (hx + 3, hy + 6)], "night1", flat=True, only=128),
-        P([(hx - 1.5, hy + 6.5), (hx + 1.5, hy + 6.5)], "ink", flat=True),
+        E(hx, hy + 7, 1.8, 2.2, "green2", shade=False, flat=True),
+        P([(hx - 5.5, hy + 11), (hx + 5.5, hy + 11), (hx + 5.5, hy + 12), (hx - 5.5, hy + 12)], "ink", flat=True),
     ]
-    # small heart on chest blinks off-beat (visible F1, F2, F4)
+    for sx in (-4, -1.5, 1.5, 4):
+        S.append(P([(hx + sx - 0.4, hy + 10), (hx + sx + 0.4, hy + 10), (hx + sx + 0.4, hy + 13), (hx + sx - 0.4, hy + 13)], "ink", flat=True))
     if f in (1, 2, 4):
-        S.append(E(32, 55, 2.2, 2.4, "gem", shade=False, flat=True))
-    # legs
-    S += [
-        E(26, 60, 3, 3.5, "night1"),
-        E(38, 60, 3, 3.5, "night1"),
-    ]
+        s = 1.25 if f == 2 else 1.0
+        S += [E(30.2, 54, 1.9 * s, 1.9 * s, "gem", shade=False, flat=True),
+              E(33.8, 54, 1.9 * s, 1.9 * s, "gem", shade=False, flat=True),
+              P([(28.4, 54.8), (35.6, 54.8), (32, 59.2 * 1.0)], "gem", flat=True)]
     return S
 
 
 def skeleton(f, size):
-    """Grandma Bonnie (osteoporosis): elderly skeleton, grey hair bun, reading glasses,
-    purple shawl. Slow sway, hand to lower back on F3–F4, small creak lines near hip,
-    glasses glint on F5."""
+    """Grandma Bonnie (osteoporosis): skull with grey hair bun and reading glasses,
+    neck vertebrae, purple shawl over the ribs. Slow sway, hand to lower back on
+    F3-F4, small creak lines near the hip, glasses glint on F5."""
     sway = [0, -0.5, 0, 0.5, 0.5, 0][f]
-    hand_reach = f in (3, 4)  # hand to lower back
+    back = f in (3, 4)
     hx = 32 + sway
-    # bone/skeleton body
     S = [
-        E(32, 60, 27, 13, "bone2", p=3),
-        # skull (skeleton)
-        E(hx, 24, 11.5, 12, "bone"),
-        # grey hair bun (top)
-        E(hx, 11, 5, 5.5, "paper3", shade=False, flat=True),
-        # reading glasses
-        E(hx - 6, 24, 3.5, 2.5, "paper3", shade=False, flat=True),
-        E(hx + 6, 24, 3.5, 2.5, "paper3", shade=False, flat=True),
-        P([(hx - 3, 24), (hx + 3, 24)], "paper2", shade=False, flat=True, only=128),
-        # dark eye sockets
-        E(hx - 6, 24, 1.8, 1.4, "ink", shade=False, flat=True),
-        E(hx + 6, 24, 1.8, 1.4, "ink", shade=False, flat=True),
-        # stitched mouth (skull grin)
-        P([(hx - 4.5, 33), (hx + 4.5, 33)], "ink", flat=True, only=128),
-        # purple shawl
-        P([(18, 42), (46, 42), (48, 50), (16, 50)], "purple2"),
-        P([(19, 50), (45, 50), (44, 56), (20, 56)], "purple", flat=True, only=128),
+        # shawl and shoulders
+        P([(6, 64), (8, 49), (20, 43), (44, 43), (56, 49), (58, 64)], "purple2"),
+        P([(10, 64), (11, 52), (20, 46), (44, 46), (53, 52), (54, 64)], "purple", flat=True, level=2),
+        # open V showing ribs
+        P([(24, 44), (40, 44), (32, 60)], "bone2"),
     ]
-    # ribcage visible (subtle shading)
-    for rib in range(3):
-        S.append(P([(hx - 6, 42 + rib * 4), (hx - 1, 42 + rib * 4)], "bone2", flat=True, level=1, within="bone2"))
-        S.append(P([(hx + 1, 42 + rib * 4), (hx + 6, 42 + rib * 4)], "bone2", flat=True, level=1, within="bone2"))
-    # arms
+    for ry in (48, 51.5, 55):
+        S.append(P([(hx - 6 + (ry - 48) * 0.8, ry), (hx + 6 - (ry - 48) * 0.8, ry), (hx + 6 - (ry - 48) * 0.8, ry + 0.9), (hx - 6 + (ry - 48) * 0.8, ry + 0.9)], "ink", flat=True))
     S += [
-        E(hx - 13, 44, 2.6, 7, "bone2"),
-        E(hx + 13, 44, 2.6, 7, "bone2"),
+        # shawl fringe
+        P([(6, 62), (58, 62), (58, 64), (6, 64)], "purple2", flat=True, level=1),
     ]
-    # hand reaching to lower back on F3–F4
-    if hand_reach:
-        S.append(P([(hx - 1, 56), (hx - 3, 58), (hx - 2, 60), (hx, 58)], "bone2", flat=True))
-    # legs
+    for fx in range(8, 58, 5):
+        S.append(P([(fx, 62), (fx + 1.6, 62), (fx + 1.6, 64), (fx, 64)], "purple", flat=True, level=3))
+    # neck vertebrae
+    for ny in (37.5, 40.5, 43.5):
+        S.append(E(hx, ny, 3.6, 1.7, "bone2"))
     S += [
-        E(26, 59, 3.2, 4.5, "bone"),
-        E(38, 59, 3.2, 4.5, "bone"),
+        # hair bun + cap
+        E(hx, 6.5, 5.5, 4.8, "paper3"),
+        E(hx, 13, 14, 7, "paper3", p=2.4),
+        # skull + jaw
+        E(hx, 22, 13, 13.5, "bone"),
+        E(hx, 12.5, 14, 4.5, "paper3", p=2.4),
+        E(hx, 33.5, 8, 4.2, "bone2"),
+        P([(hx - 6, 32.6), (hx + 6, 32.6), (hx + 6, 33.4), (hx - 6, 33.4)], "ink", flat=True),
     ]
-    # small creak lines near hip (F2–F4)
+    for tx in (-4.5, -1.5, 1.5, 4.5):
+        S.append(P([(hx + tx - 0.35, 32.6), (hx + tx + 0.35, 32.6), (hx + tx + 0.35, 35.6), (hx + tx - 0.35, 35.6)], "ink", flat=True))
+    S += [P([(hx - 1.8, 27.6), (hx + 1.8, 27.6), (hx, 24.4)], "ink", flat=True)]
+    for ex in (hx - 6.2, hx + 6.2):
+        S += [
+            E(ex, 22, 5.4, 4.6, "paper3", shade=False, flat=True),
+            E(ex, 22, 4.4, 3.7, "bone", shade=False, flat=True, level=3),
+            E(ex, 22.2, 2.4, 2.7, "ink", shade=False, flat=True),
+        ]
+    S += [
+        P([(hx - 1.3, 21), (hx + 1.3, 21), (hx + 1.3, 22), (hx - 1.3, 22)], "paper3", flat=True),
+        P([(hx - 13.5, 21), (hx - 11.4, 21), (hx - 11.4, 22), (hx - 13.5, 22)], "paper3", flat=True),
+        P([(hx + 11.4, 21), (hx + 13.5, 21), (hx + 13.5, 22), (hx + 11.4, 22)], "paper3", flat=True),
+        # hands holding the shawl
+        E(hx - 16, 55, 3.6, 3.4, "bone"),
+        E(hx + 16.5, 58 if back else 54, 3.6, 3.4, "bone"),
+    ]
     if f in (2, 3, 4):
-        S += [
-            P([(hx - 8, 52), (hx - 6, 54)], "paper2", flat=True, only=128),
-            P([(hx + 6, 52), (hx + 8, 54)], "paper2", flat=True, only=128),
-        ]
-    # glasses glint on F5
+        for k in (0, 1):
+            y = 47 + k * 3
+            S.append(P([(hx + 22, y), (hx + 25, y - 1.6), (hx + 25, y - 0.6), (hx + 22.6, y + 0.8)], "paper2", flat=True, only=128))
+            S.append(P([(hx - 22, y), (hx - 25, y - 1.6), (hx - 25, y - 0.6), (hx - 22.6, y + 0.8)], "paper2", flat=True, only=128))
     if f == 5:
-        S += [
-            E(hx - 6, 22, 1, 0.8, "yellow", shade=False, flat=True, only=128),
-            E(hx + 6, 22, 1, 0.8, "yellow", shade=False, flat=True, only=128),
-        ]
+        S += [E(hx - 8, 20.2, 1.1, 0.9, "yellow", shade=False, flat=True),
+              P([(hx - 8, 18), (hx - 7.6, 19.8), (hx - 6, 20.2), (hx - 7.6, 20.6), (hx - 8, 22.4), (hx - 8.4, 20.6), (hx - 10, 20.2), (hx - 8.4, 19.8)], "yellow", flat=True)]
     return S
 
 
 def ghost(f, size):
-    """Boo (hypothermia): sheet ghost with blue scarf. Shivering wobble ±1 px,
-    chattering mouth (open/closed every frame), frost specks around edges,
-    slightly bluer tint on F3–F4."""
+    """Boo (hypothermia): bed-sheet ghost with a blue scarf. Shivering wobble +-1 px,
+    chattering mouth, frost specks, bluer tint on F3-F4."""
+    import random
     wobble = [0, -1, 1, -1, 1, 0][f]
     hx = 32 + wobble
-    mouth_open = f % 2 == 0  # alternating frames
-    # sheet body (wavy bottom)
+    cold = f in (3, 4)
+    body = "iceblue" if cold else "white"
+    mouth_open = f % 2 == 0
     S = [
-        E(hx, 30 + wobble, 14, 16, "white", p=2.4),
-        P([(hx - 12, 50), (hx - 8, 52), (hx - 4, 50), (hx, 52), (hx + 4, 50), (hx + 8, 52), (hx + 12, 50)],
-          "pale", shade=False, flat=True),
+        # sheet: dome head + flowing body with a wavy hem
+        E(hx, 24, 15.5, 17, body, p=2.3),
+        P([(hx - 15, 26), (hx + 15, 26), (hx + 20, 60), (hx + 15.5, 62.5), (hx + 11, 59.5), (hx + 6, 62.5),
+           (hx + 1, 59.5), (hx - 4, 62.5), (hx - 9, 59.5), (hx - 14, 62.5), (hx - 20, 59.5)], body),
+        # stubby arms under the sheet
+        E(hx - 17.5, 44, 3.4, 6.5, body, p=2.2),
+        E(hx + 17.5, 44, 3.4, 6.5, body, p=2.2),
+        # scarf
+        P([(hx - 14.5, 36), (hx + 14.5, 36), (hx + 15.5, 41), (hx - 15.5, 41)], "blue", shade=False, flat=True),
+        P([(hx - 15, 38.5), (hx + 15, 38.5), (hx + 15, 39.5), (hx - 15, 39.5)], "blue2", flat=True, only=128),
+        P([(hx + 8, 40), (hx + 13, 40), (hx + 14, 52), (hx + 9, 52)], "blue", shade=False, flat=True),
+        P([(hx + 9, 50), (hx + 14, 50), (hx + 14, 52), (hx + 9, 52)], "blue2", flat=True),
     ]
-    # blue scarf
-    S.append(P([(hx - 12, 32), (hx + 12, 32), (hx + 11, 36), (hx - 11, 36)], "blue", shade=False, flat=True))
-    S.append(P([(hx - 11, 36), (hx + 11, 36), (hx + 10, 38), (hx - 10, 38)], "blue2", shade=False, flat=True, only=128))
-    # eyes (blue or white sclera with ink pupils)
-    for ex in (hx - 6, hx + 6):
-        S += [
-            E(ex, 22, 3, 3.5, "white", shade=False, flat=True),
-            E(ex, 22, 1.4, 1.8, "ink", shade=False, flat=True),
-        ]
-    # mouth (open/closed chattering)
+    for ex in (hx - 6.5, hx + 6.5):
+        S += [E(ex, 22, 3.2, 3.9, "ink", shade=False, flat=True),
+              E(ex - 0.8, 20.8, 1.0, 1.2, "white", shade=False, flat=True, only=128)]
+    S.append(E(hx - 10.5, 29, 2.6, 1.6, "blue", shade=False, flat=True, level=3))
+    S.append(E(hx + 10.5, 29, 2.6, 1.6, "blue", shade=False, flat=True, level=3))
     if mouth_open:
-        S.append(E(hx, 32, 2.5, 2, "ink", shade=False, flat=True))
+        S.append(E(hx, 31, 2.6, 2.4, "ink", shade=False, flat=True))
     else:
-        S.append(P([(hx - 1.5, 32), (hx + 1.5, 32)], "ink", flat=True, only=128))
-    # frost specks around edges (icy crystalline look)
-    for _ in range(6):
-        import random
-        random.seed(f)  # deterministic per frame
-        fx = hx - 14 + random.randint(0, 28)
-        fy = 20 + random.randint(0, 32)
-        S.append(E(fx, fy, 0.8, 0.8, "pale2", shade=False, flat=True, only=128))
-    # slightly bluer tint on F3–F4 (achieved by overlaying a cool colour slightly)
-    if f in (3, 4):
-        S.append(E(hx, 30, 14, 16, "blue", shade=False, flat=True, level=3))
+        S.append(P([(hx - 2.2, 30.5), (hx + 2.2, 30.5), (hx + 2.2, 31.7), (hx - 2.2, 31.7)], "ink", flat=True))
+    rnd = random.Random(7 + f)
+    for _ in range(7):
+        fx = hx - 22 + rnd.randint(0, 44)
+        fy = 12 + rnd.randint(0, 48)
+        S.append(E(fx, fy, 0.9, 0.9, "frost", shade=False, flat=True, only=128))
     return S
 
 
