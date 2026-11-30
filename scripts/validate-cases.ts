@@ -174,6 +174,15 @@ for (const c of cases) {
     }
   }
 
+  // Fact card wording (medical-accuracy.md rules 1 and 8): at most 3 sentences,
+  // no frightening words, no exclamation marks.
+  if (c.fact && typeof c.fact.text === 'string') {
+    const sentences = c.fact.text.split(/(?<=[.!?])\s+/).filter(Boolean).length;
+    if (sentences > 3) ci.errors.push(`fact text has ${sentences} sentences (max 3)`);
+    if (/\b(deadly|fatal|dying|death|die|kill)\w*/i.test(c.fact.text)) ci.errors.push('fact text uses a frightening word');
+    if (c.fact.text.includes('!')) ci.errors.push('fact text has an exclamation mark');
+  }
+
   // Check needsReview flag
   if (c.fact && c.fact.needsReview) {
     if (PRODUCTION) {
@@ -202,8 +211,91 @@ for (const c of cases) {
     }
   }
 
+  // Proof rule (medical-accuracy.md rule 5): at least two clues support the correct
+  // diagnosis, and at least one of them is a tool finding.
+  {
+    const clues: any[] = [];
+    for (const q of c.questions ?? []) if (q.clue) clues.push(q.clue);
+    for (const f of Object.values(c.findings ?? {}) as any[]) if (f.clue) clues.push(f.clue);
+    const supporting = clues.filter((cl) => Array.isArray(cl.supports) && cl.supports.includes(c.diagnosis));
+    if (supporting.length < 2) {
+      ci.errors.push(`only ${supporting.length} clue(s) support the diagnosis (need at least 2)`);
+    }
+    if (!supporting.some((cl) => cl.source !== 'talk')) {
+      ci.errors.push('no tool finding supports the diagnosis (need at least 1)');
+    }
+    for (const d of c.distractors ?? []) {
+      const n = clues.filter((cl) => Array.isArray(cl.supports) && cl.supports.includes(d)).length;
+      if (n >= 2) ci.errors.push(`distractor "${d}" is supported by ${n} clues (must be fewer than 2)`);
+    }
+  }
+
+  // Town map pin must sit inside the 422x314 map interior.
+  if (c.pin) {
+    if (c.pin.x < 0 || c.pin.x > 422 || c.pin.y < 0 || c.pin.y > 314) {
+      ci.errors.push(`pin (${c.pin.x}, ${c.pin.y}) is outside the 422x314 map`);
+    }
+  }
+
   ci.passed = ci.errors.length === 0;
   issues.push(ci);
+}
+
+// ─── John Snow card (story.json) ────────────────────────────────────────────
+
+{
+  const story = JSON.parse(readFileSync(resolve(process.cwd(), 'src/data/story.json'), 'utf8')) as {
+    johnSnow?: { text: string; source: { org: string; url: string } };
+  };
+  const js: CaseIssues = { caseId: 'story.json johnSnow', errors: [], warnings: [], passed: true };
+  const card = story.johnSnow;
+  if (!card) {
+    js.errors.push('johnSnow card is missing');
+  } else {
+    const url = card.source.url;
+    if (url === 'TODO' || !url) {
+      if (PRODUCTION) js.errors.push('source.url is TODO (must be filled for production)');
+      else js.warnings.push('source.url is TODO (dev warning)');
+    } else if (!hasSourceUrl(url)) {
+      js.errors.push(`source.url is not a valid https URL: "${url}"`);
+    }
+    if (/\b(deadly|fatal|dying|death|die|kill)\w*/i.test(card.text)) js.errors.push('text uses a frightening word');
+    if (/stopp?ed the outbreak|outbreak stopped/i.test(card.text)) js.errors.push('text must not claim the pump handle stopped the outbreak');
+  }
+  js.passed = js.errors.length === 0;
+  issues.push(js);
+}
+
+// ─── Town map (townmap.json) ────────────────────────────────────────────────
+
+{
+  const townPath = resolve(process.cwd(), 'src/data/townmap.json');
+  const town = JSON.parse(readFileSync(townPath, 'utf8')) as {
+    places: { id: string; x: number; y: number }[];
+    background: { id: string; type: string; x: number; y: number; night: number }[];
+  };
+  const tm: CaseIssues = { caseId: 'townmap.json', errors: [], warnings: [], passed: true };
+  const placeIds = new Set(town.places.map((p) => p.id));
+  const seen = new Set<string>();
+  for (const b of town.background) {
+    if (seen.has(b.id)) tm.errors.push(`duplicate background id "${b.id}"`);
+    seen.add(b.id);
+    if (b.x < 0 || b.x > 422 || b.y < 0 || b.y > 314) tm.errors.push(`${b.id}: pin outside the 422x314 map`);
+    if (![1, 2, 3].includes(b.night)) tm.errors.push(`${b.id}: night must be 1, 2 or 3`);
+  }
+  for (const c of cases) {
+    if (!placeIds.has(c.patient?.place)) tm.errors.push(`case "${c.id}": place "${c.patient?.place}" is not in places`);
+  }
+  const well = town.places.find((p) => p.id === 'old-well');
+  const fevers = [...town.background.filter((b) => b.type === 'fever'), ...cases.filter((c) => c.pin?.type === 'fever').map((c) => ({ id: c.id, x: c.pin.x, y: c.pin.y }))];
+  if (!well) {
+    tm.errors.push('places needs "old-well" (answer of report question 1)');
+  } else {
+    const near = fevers.filter((f) => Math.hypot(f.x - well.x, f.y - well.y) <= 75).length;
+    if (near < fevers.length) tm.errors.push(`only ${near} of ${fevers.length} fever pins are within 75 px of the Old Well`);
+  }
+  tm.passed = tm.errors.length === 0;
+  issues.push(tm);
 }
 
 // ─── Report ─────────────────────────────────────────────────────────────────

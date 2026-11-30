@@ -186,41 +186,34 @@ describe('Property 4 — Tool clues added once per session', () => {
 // ─── Property 5: Proof rule ──────────────────────────────────────────────
 
 describe('Property 5 — Proof rule', () => {
-  it('diagnose() returns cured iff correct AND ≥2 supporting clues', () => {
+  it('diagnose() returns cured iff correct AND ≥2 strong strings including one tool clue', () => {
     fc.assert(
       fc.property(fc.integer({ min: 1, max: 2 ** 31 - 1 }), (seed) => {
         for (const c of allCases) {
           const session = new CaseSession(c, mulberry32(seed));
 
-          // Try with 0 clues
-          let result = session.diagnose(c.diagnosis);
-          expect(result).not.toBe('cured');
+          // No clues, no strings: never cured.
+          expect(session.diagnose(c.diagnosis)).not.toBe('cured');
 
-          // Try with 1 clue
-          session.ask(c.questions[0]!.id);
-          result = session.diagnose(c.diagnosis);
-          if (c.questions[0]!.clue?.supports.includes(c.diagnosis)) {
-            expect(result).toBe('needs-proof');
-          } else {
-            expect(result).not.toBe('cured');
-          }
+          // Collect what can be collected (two questions, four tools), but tie nothing: never cured.
+          for (const q of c.questions.slice(0, 2)) session.ask(q.id);
+          for (const t of ['xray', 'stethoscope', 'thermometer', 'microscope'] as const) session.useTool(t);
+          expect(session.diagnose(c.diagnosis)).toBe('needs-proof');
 
-          // Try with 2+ supporting clues
-          session.useTool('xray');
-          session.useTool('stethoscope');
-          const supporting = session.supportingCount(c.diagnosis);
-          result = session.diagnose(c.diagnosis);
-          if (supporting >= 2) {
-            expect(result).toBe('cured');
-          } else {
-            expect(result).not.toBe('cured');
-          }
+          // Tie every clue to the right diagnosis (three slots): the outcome follows the rule.
+          const clues = session.getClues();
+          const tieOrder = [...clues].sort((a, b) => Number(b.supports.includes(c.diagnosis)) - Number(a.supports.includes(c.diagnosis)));
+          for (const clue of tieOrder) session.toggleString(clue.id, c.diagnosis);
+          const strong = session.supportingStrings(c.diagnosis);
+          const expected = strong.length >= 2 && strong.some((s) => s.source !== 'talk') ? 'cured' : 'needs-proof';
+          expect(session.diagnose(c.diagnosis)).toBe(expected);
+          // Every case in cases.json can actually be proven.
+          expect(expected).toBe('cured');
         }
       }),
       { numRuns: 20 },
     );
   });
-
   it('diagnose() returns worse for any wrong diagnosis', () => {
     for (const c of allCases) {
       const session = new CaseSession(c, mulberry32(42));

@@ -75,7 +75,7 @@
         "caption": "Normal temperature.",
         "clue": {
           "id": "vampire-anemia:thermometer",
-          "text": "Temperature normal: 36.8 \u00c2\u00b0C",
+          "text": "Temperature normal: 36.8 \u00b0C",
           "source": "thermometer",
           "supports": []
         }
@@ -100,17 +100,16 @@
     ],
     "worse": "Count Pallor sways and sits down hard. 'Was that... really it, Doctor?'",
     "fact": {
-      "text": "Red blood cells use hemoglobin, which needs iron, to carry oxygen. With too little iron, red cells become small and pale, so the heart beats faster to deliver enough oxygen.",
+      "text": "Red blood cells carry oxygen around the body, and they need a part called hemoglobin (HEE-muh-glow-bin) to do it. The body needs iron to make enough hemoglobin. With too little iron, the heart can beat faster, pumping more blood to make up for the lack of oxygen.",
       "source": {
-        "org": "TODO",
-        "url": "TODO"
-      },
-      "needsReview": true
+        "org": "Mayo Clinic",
+        "url": "https://www.mayoclinic.org/diseases-conditions/iron-deficiency-anemia/symptoms-causes/syc-20355034"
+      }
     },
     "pin": {
       "type": "other",
-      "x": 76,
-      "y": 70
+      "x": 123,
+      "y": 65
     }
   },
   {
@@ -167,9 +166,9 @@
         "film": "xray-mummy-fracture",
         "caption": "A gap in the upper-arm bone.",
         "region": {
-          "x": 50,
-          "y": 74,
-          "r": 12
+          "x": 64,
+          "y": 94,
+          "r": 20
         },
         "clue": {
           "id": "mummy-fracture:xray",
@@ -196,7 +195,7 @@
         "caption": "Normal temperature.",
         "clue": {
           "id": "mummy-fracture:thermometer",
-          "text": "Temperature normal: 36.9 \u00c2\u00b0C",
+          "text": "Temperature normal: 36.9 \u00b0C",
           "source": "thermometer",
           "supports": []
         }
@@ -219,17 +218,16 @@
     ],
     "worse": "Ramses tries to lift his arm and yelps. Bandages unravel everywhere.",
     "fact": {
-      "text": "An X-ray shows bones because they absorb more X-rays than soft tissue. A broken bone heals by growing new bone across the gap, and a sling or cast keeps the ends still while it heals.",
+      "text": "A doctor can use an X-ray to see if a bone is broken and how bad the break is. A splint or plaster cast holds a broken arm in place until it heals.",
       "source": {
-        "org": "TODO",
-        "url": "TODO"
-      },
-      "needsReview": true
+        "org": "NHS",
+        "url": "https://www.nhs.uk/conditions/broken-arm-or-wrist/"
+      }
     },
     "pin": {
       "type": "bone",
-      "x": 126,
-      "y": 206
+      "x": 51,
+      "y": 165
     }
   },
   {
@@ -305,10 +303,10 @@
       },
       "thermometer": {
         "celsius": 39.4,
-        "caption": "39.4 \u00c2\u00b0C: fever.",
+        "caption": "39.4 \u00b0C: fever.",
         "clue": {
           "id": "werewolf-fever:thermometer",
-          "text": "Fever: 39.4 \u00c2\u00b0C",
+          "text": "Fever: 39.4 \u00b0C",
           "source": "thermometer",
           "supports": [
             "fever-infection"
@@ -335,17 +333,16 @@
     ],
     "worse": "Lupe's fur stands on end and steam rises off her ears.",
     "fact": {
-      "text": "A fever, about 38 \u00c2\u00b0C or higher, is one way the body fights an infection. White blood cells multiply to attack the germs, and the heart beats faster when body temperature rises.",
+      "text": "A fever is a body temperature of about 38 \u00b0C or higher. It is often caused by the body fighting an infection, such as a cold or flu.",
       "source": {
-        "org": "TODO",
-        "url": "TODO"
-      },
-      "needsReview": true
+        "org": "NHS",
+        "url": "https://www.nhs.uk/symptoms/fever-in-adults/"
+      }
     },
     "pin": {
       "type": "fever",
-      "x": 376,
-      "y": 268
+      "x": 322,
+      "y": 191
     }
   },
   {
@@ -402,9 +399,9 @@
         "film": "xray-skeleton-osteoporosis",
         "caption": "Bones look thin and porous.",
         "region": {
-          "x": 96,
-          "y": 68,
-          "r": 25
+          "x": 128,
+          "y": 104,
+          "r": 40
         },
         "clue": {
           "id": "skeleton-osteoporosis:xray",
@@ -431,7 +428,7 @@
         "caption": "Normal temperature.",
         "clue": {
           "id": "skeleton-osteoporosis:thermometer",
-          "text": "Temperature normal: 36.6 \u00c2\u00b0C",
+          "text": "Temperature normal: 36.6 \u00b0C",
           "source": "thermometer",
           "supports": []
         }
@@ -454,17 +451,16 @@
     ],
     "worse": "Grandma Bonnie sighs, and something in her knee goes 'click'.",
     "fact": {
-      "text": "Bone is living tissue that is rebuilt all the time. In osteoporosis, bones lose density and become thin and porous, so they break more easily. Calcium, vitamin D (made by the skin in sunlight) and exercise help keep bones strong.",
+      "text": "Osteoporosis is a condition that makes bones weak, so they can break more easily. It develops slowly, and many people only find out when a bone breaks. Getting enough calcium, vitamin D (some comes from sunlight) and exercise helps keep bones strong.",
       "source": {
-        "org": "TODO",
-        "url": "TODO"
-      },
-      "needsReview": true
+        "org": "NHS",
+        "url": "https://www.nhs.uk/conditions/osteoporosis/"
+      }
     },
     "pin": {
       "type": "bone",
-      "x": 92,
-      "y": 284
+      "x": 50,
+      "y": 251
     }
   },
   {
@@ -545,7 +541,7 @@
         "caption": "Normal temperature.",
         "clue": {
           "id": "frank-arrhythmia:thermometer",
-          "text": "Temperature normal: 36.7 \u00c2\u00b0C",
+          "text": "Temperature normal: 36.7 \u00b0C",
           "source": "thermometer",
           "supports": []
         }
@@ -568,17 +564,16 @@
     ],
     "worse": "Franky's bolts spark. The lamp flickers in sympathy.",
     "fact": {
-      "text": "The heart has a natural pacemaker, the sinoatrial (SA) node, that sends the electrical signal for each beat. An ECG records those signals, and an irregular pattern means the beats are not evenly spaced.",
+      "text": "An arrhythmia is a problem with the rate or rhythm of the heartbeat: the heart may beat too quickly, too slowly, or in an irregular pattern. It happens when the electrical signals that control the heartbeat change. An ECG (electrocardiogram) records the heart's electrical activity.",
       "source": {
-        "org": "TODO",
-        "url": "TODO"
-      },
-      "needsReview": true
+        "org": "MedlinePlus (NIH)",
+        "url": "https://medlineplus.gov/arrhythmia.html"
+      }
     },
     "pin": {
       "type": "other",
-      "x": 186,
-      "y": 66
+      "x": 368,
+      "y": 81
     }
   },
   {
@@ -656,10 +651,10 @@
       },
       "thermometer": {
         "celsius": 34.2,
-        "caption": "34.2 \u00c2\u00b0C: too low.",
+        "caption": "34.2 \u00b0C: too low.",
         "clue": {
           "id": "ghost-hypothermia:thermometer",
-          "text": "Temperature low: 34.2 \u00c2\u00b0C",
+          "text": "Temperature low: 34.2 \u00b0C",
           "source": "thermometer",
           "supports": [
             "hypothermia"
@@ -684,17 +679,16 @@
     ],
     "worse": "Boo turns a shade bluer and frost forms on the window.",
     "fact": {
-      "text": "Hypothermia means body temperature has dropped below 35 \u00c2\u00b0C. Shivering is the body making heat, and the heart slows as the body gets colder. Doctors warm the body up gradually.",
+      "text": "Hypothermia is when body temperature drops below 35 \u00b0C (normal is around 37 \u00b0C). Shivering is one sign of it, and breathing can slow down. In hospital, doctors keep track of the heart rate and help the body warm up.",
       "source": {
-        "org": "TODO",
-        "url": "TODO"
-      },
-      "needsReview": true
+        "org": "NHS",
+        "url": "https://www.nhs.uk/conditions/hypothermia/"
+      }
     },
     "pin": {
       "type": "cold",
-      "x": 236,
-      "y": 318
+      "x": 263,
+      "y": 285
     }
   }
 ]

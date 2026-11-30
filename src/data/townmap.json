@@ -1,0 +1,24 @@
+{
+  "places": [
+    { "id": "castle-hill", "label": "Castle Hill", "x": 60, "y": 54 },
+    { "id": "old-tombs", "label": "Old Tombs", "x": 43, "y": 147 },
+    { "id": "graveyard", "label": "Graveyard", "x": 66, "y": 250 },
+    { "id": "night-market", "label": "Night Market", "x": 272, "y": 79 },
+    { "id": "old-well", "label": "Old Well", "x": 348, "y": 207 },
+    { "id": "well-lane", "label": "Well Lane", "x": 337, "y": 234 },
+    { "id": "lightning-tower", "label": "Lightning Tower", "x": 368, "y": 64 },
+    { "id": "swamp", "label": "Swamp", "x": 263, "y": 283 }
+  ],
+  "background": [
+    { "id": "bg-fever-1", "type": "fever", "x": 383, "y": 193, "night": 1 },
+    { "id": "bg-bone-1", "type": "bone", "x": 33, "y": 231, "night": 1 },
+    { "id": "bg-other-1", "type": "other", "x": 169, "y": 103, "night": 1 },
+    { "id": "bg-fever-2", "type": "fever", "x": 328, "y": 245, "night": 2 },
+    { "id": "bg-fever-3", "type": "fever", "x": 393, "y": 241, "night": 2 },
+    { "id": "bg-bone-2", "type": "bone", "x": 85, "y": 231, "night": 2 },
+    { "id": "bg-fever-4", "type": "fever", "x": 357, "y": 271, "night": 3 },
+    { "id": "bg-fever-5", "type": "fever", "x": 307, "y": 207, "night": 3 },
+    { "id": "bg-bone-3", "type": "bone", "x": 80, "y": 272, "night": 3 },
+    { "id": "bg-cold-1", "type": "cold", "x": 285, "y": 275, "night": 3 }
+  ]
+}

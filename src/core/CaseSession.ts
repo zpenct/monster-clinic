@@ -5,14 +5,20 @@
  *   - ask() max 2 questions per session, throws after 2nd
  *   - useTool() records each tool clue only once per session
  *   - options() shuffled once per session using injected RNG
- *   - diagnose() rule: "cured" iff correct AND ≥2 supporting clues,
- *     "needs-proof" if correct with <2, "worse" if wrong
+ *   - diagnose() rule: "cured" iff correct AND ≥2 strong strings (tied clues that
+ *     support the diagnosis), at least one from a tool; "needs-proof" if correct
+ *     without that proof; "worse" if wrong
  *
  * Requirements: 3.2, 3.3, 4.2, 4.7, 5.1–5.4
  */
 
 import type { Case, Clue, DiagnosisDef, Findings, ToolId } from './types';
 import type { Rng } from './rng';
+
+/** A diagnosis card has three string slots (storyboard page2). */
+export const MAX_STRINGS_PER_DIAGNOSIS = 3;
+
+export type TieResult = 'tied' | 'untied' | 'full' | 'no-such-clue' | 'no-such-diagnosis';
 
 export class CaseSession {
   private readonly case_: Case;
@@ -21,6 +27,7 @@ export class CaseSession {
   private readonly toolsUsed: Set<ToolId> = new Set();
   private readonly clues: Map<string, Clue> = new Map(); // by clue id
   private cachedOptions: DiagnosisDef[] | null = null;
+  private attemptCount = 0;
   private readonly stringsMap: Map<string, Set<string>> = new Map(); // dxId → clueIds
 
   constructor(c: Case, rng: Rng) {
@@ -49,6 +56,21 @@ export class CaseSession {
     }
 
     return { answer: q.answer, clue: q.clue };
+  }
+
+  /** Ids of the questions asked so far, in order. */
+  asked(): string[] {
+    return Array.from(this.askedIds);
+  }
+
+  /** How many more different questions can be asked (0..2). */
+  questionsLeft(): number {
+    return Math.max(0, 2 - this.askedIds.size);
+  }
+
+  /** Tools used so far, in order. */
+  usedTools(): ToolId[] {
+    return Array.from(this.toolsUsed);
   }
 
   /**
@@ -88,31 +110,48 @@ export class CaseSession {
   }
 
   /**
-   * Toggle a string tie between a clue and a diagnosis.
-   * This is the UI layer recording which clues support which diagnoses.
+   * Tie or untie a string between a clue the player has and a diagnosis card.
+   * A diagnosis card holds at most MAX_STRINGS_PER_DIAGNOSIS strings.
    */
-  toggleString(clueId: string, dxId: string): void {
-    if (!this.stringsMap.has(dxId)) {
-      this.stringsMap.set(dxId, new Set());
+  toggleString(clueId: string, dxId: string): TieResult {
+    if (!this.clues.has(clueId)) return 'no-such-clue';
+    const known = [this.case_.diagnosis, ...this.case_.distractors];
+    if (!known.includes(dxId)) return 'no-such-diagnosis';
+    let tied = this.stringsMap.get(dxId);
+    if (!tied) {
+      tied = new Set();
+      this.stringsMap.set(dxId, tied);
     }
-    const dxStrings = this.stringsMap.get(dxId)!;
-    if (dxStrings.has(clueId)) {
-      dxStrings.delete(clueId);
-    } else {
-      dxStrings.add(clueId);
+    if (tied.has(clueId)) {
+      tied.delete(clueId);
+      return 'untied';
     }
+    if (tied.size >= MAX_STRINGS_PER_DIAGNOSIS) return 'full';
+    tied.add(clueId);
+    return 'tied';
   }
 
-  /**
-   * Count how many strings are tied to this diagnosis.
-   */
+  /** Remove every string from the board. */
+  clearStrings(): void {
+    this.stringsMap.clear();
+  }
+
+  /** Count how many strings are tied to this diagnosis. */
   stringCount(dxId: string): number {
     return this.stringsMap.get(dxId)?.size ?? 0;
   }
 
+  /** Every string on the board as clue and diagnosis ids, in the order tied per diagnosis. */
+  strings(): { clueId: string; dxId: string }[] {
+    const out: { clueId: string; dxId: string }[] = [];
+    for (const [dxId, clueIds] of this.stringsMap) {
+      for (const clueId of clueIds) out.push({ clueId, dxId });
+    }
+    return out;
+  }
+
   /**
-   * Count how many clues in the board support this diagnosis (from all sources).
-   * This includes both question clues and tool clues that support this diagnosis.
+   * Count how many clues the player has that support this diagnosis (tied or not).
    */
   supportingCount(dxId: string): number {
     let count = 0;
@@ -124,22 +163,37 @@ export class CaseSession {
     return count;
   }
 
-  /**
-   * Diagnose: returns "cured" if correct with ≥2 supporting clues,
-   * "needs-proof" if correct with <2 supporting clues,
-   * "worse" if wrong diagnosis.
-   */
-  diagnose(dxId: string): 'cured' | 'needs-proof' | 'worse' {
-    const isCorrect = dxId === this.case_.diagnosis;
-    if (!isCorrect) {
-      return 'worse';
+  /** Clues tied to this diagnosis that really support it ("strong strings"). */
+  supportingStrings(dxId: string): Clue[] {
+    const tied = this.stringsMap.get(dxId);
+    if (!tied) return [];
+    const out: Clue[] = [];
+    for (const clueId of tied) {
+      const clue = this.clues.get(clueId);
+      if (clue?.supports.includes(dxId)) out.push(clue);
     }
-
-    // Correct diagnosis: check supporting count
-    const supporting = this.supportingCount(dxId);
-    return supporting >= 2 ? 'cured' : 'needs-proof';
+    return out;
   }
 
+  /** How many times diagnose() was called for this patient. */
+  attempts(): number {
+    return this.attemptCount;
+  }
+
+  /**
+   * Diagnose. Proof rule (PRD 5, medical-accuracy 5):
+   *   - wrong diagnosis            -> "worse"
+   *   - correct, with at least two strong strings and at least one of them
+   *     from an examination tool   -> "cured"
+   *   - correct, without that proof -> "needs-proof" (no penalty, try again)
+   */
+  diagnose(dxId: string): 'cured' | 'needs-proof' | 'worse' {
+    this.attemptCount += 1;
+    if (dxId !== this.case_.diagnosis) return 'worse';
+    const strong = this.supportingStrings(dxId);
+    const hasToolClue = strong.some((c) => c.source !== 'talk');
+    return strong.length >= 2 && hasToolClue ? 'cured' : 'needs-proof';
+  }
   /**
    * Get all clues collected so far.
    */

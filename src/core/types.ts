@@ -46,6 +46,29 @@ export interface Case {
   pin: { type: PinType; x: number; y: number };   // town map, map-local px
 }
 
+/** A named place on the town map. x, y are map-local pixels (the map interior is 422x314). */
+export interface TownPlace {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+}
+
+/** A case from another night that already sits in the clinic logbook (a pin only). */
+export interface BackgroundCase {
+  id: string;
+  type: PinType;
+  x: number;
+  y: number;
+  /** Night (1..3) when the case was logged; it shows from that night on. */
+  night: number;
+}
+
+export interface TownMapData {
+  places: TownPlace[];
+  background: BackgroundCase[];
+}
+
 export interface Night {
   id: number;
   title: string;

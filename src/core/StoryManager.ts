@@ -196,23 +196,15 @@ export class StoryManager {
     const question = this.data.report[q];
     const isCorrect = optionId === question.answer;
 
-    if (q === 'q1') {
-      this.state.report.q1 = optionId;
-      this.state.report.q1First = !this.state.report.q1First
-        ? isCorrect
-        : this.state.report.q1First;
-      if (isCorrect && this.state.report.q1First) {
-        this.state.score += reportScore(true);
-      }
-    } else {
-      this.state.report.q2 = optionId;
-      this.state.report.q2First = !this.state.report.q2First
-        ? isCorrect
-        : this.state.report.q2First;
-      if (isCorrect && this.state.report.q2First) {
-        this.state.score += reportScore(true);
-      }
+    // Points only for a correct FIRST answer, and only once.
+    const report = this.state.report;
+    const firstKey = q === 'q1' ? 'q1First' : 'q2First';
+    if (report[firstKey] === undefined) {
+      report[firstKey] = isCorrect;
+      if (isCorrect) this.state.score += reportScore(true);
     }
+    if (q === 'q1') report.q1 = optionId;
+    else report.q2 = optionId;
 
     this.save.save(this.state);
     return isCorrect;

@@ -271,29 +271,106 @@ describe('CaseSession', () => {
     });
   });
 
-  describe('diagnose', () => {
-    it('returns "cured" if correct with ≥2 supporting clues', () => {
+  describe('strings', () => {
+    it('ties and unties a clue to a diagnosis', () => {
+      session.ask('case-1:q1');
+      expect(session.toggleString('case-1:q1-clue', 'test-dx')).toBe('tied');
+      expect(session.stringCount('test-dx')).toBe(1);
+      expect(session.strings()).toEqual([{ clueId: 'case-1:q1-clue', dxId: 'test-dx' }]);
+      expect(session.toggleString('case-1:q1-clue', 'test-dx')).toBe('untied');
+      expect(session.stringCount('test-dx')).toBe(0);
+    });
+
+    it('refuses a clue the player does not have, and unknown diagnoses', () => {
+      expect(session.toggleString('case-1:xray-clue', 'test-dx')).toBe('no-such-clue');
+      session.ask('case-1:q1');
+      expect(session.toggleString('case-1:q1-clue', 'not-a-diagnosis')).toBe('no-such-diagnosis');
+    });
+
+    it('holds at most three strings per diagnosis', () => {
+      session.ask('case-1:q1');
+      session.ask('case-1:q2');
+      session.useTool('xray');
+      session.useTool('stethoscope');
+      expect(session.toggleString('case-1:q1-clue', 'test-dx')).toBe('tied');
+      expect(session.toggleString('case-1:q2-clue', 'test-dx')).toBe('tied');
+      expect(session.toggleString('case-1:xray-clue', 'test-dx')).toBe('tied');
+      expect(session.toggleString('case-1:steth-clue', 'test-dx')).toBe('full');
+      expect(session.stringCount('test-dx')).toBe(3);
+    });
+
+    it('clearStrings removes every string', () => {
+      session.ask('case-1:q1');
+      session.toggleString('case-1:q1-clue', 'test-dx');
+      session.toggleString('case-1:q1-clue', 'other-dx-1');
+      session.clearStrings();
+      expect(session.strings()).toEqual([]);
+    });
+
+    it('supportingStrings only counts tied clues that support the diagnosis', () => {
       session.ask('case-1:q1'); // supports test-dx
-      session.useTool('xray'); // supports test-dx
-      const result = session.diagnose('test-dx');
-      expect(result).toBe('cured');
+      session.ask('case-1:q2'); // supports nothing
+      session.toggleString('case-1:q1-clue', 'test-dx');
+      session.toggleString('case-1:q2-clue', 'test-dx');
+      expect(session.supportingStrings('test-dx').map((c) => c.id)).toEqual(['case-1:q1-clue']);
+    });
+  });
+
+  describe('diagnose', () => {
+    it('returns "cured" with two strong strings, one from a tool', () => {
+      session.ask('case-1:q1'); // talk clue, supports test-dx
+      session.useTool('xray'); // tool clue, supports test-dx
+      session.toggleString('case-1:q1-clue', 'test-dx');
+      session.toggleString('case-1:xray-clue', 'test-dx');
+      expect(session.diagnose('test-dx')).toBe('cured');
     });
 
-    it('returns "needs-proof" if correct with <2 supporting clues', () => {
-      session.ask('case-1:q1'); // only 1 supporting clue
-      const result = session.diagnose('test-dx');
-      expect(result).toBe('needs-proof');
-    });
-
-    it('returns "worse" if wrong diagnosis', () => {
+    it('clues that are not tied do not count', () => {
       session.ask('case-1:q1');
       session.useTool('xray');
-      const result = session.diagnose('other-dx-1');
-      expect(result).toBe('worse');
+      expect(session.diagnose('test-dx')).toBe('needs-proof');
+    });
+
+    it('returns "needs-proof" if correct with <2 strong strings', () => {
+      session.ask('case-1:q1');
+      session.toggleString('case-1:q1-clue', 'test-dx');
+      expect(session.diagnose('test-dx')).toBe('needs-proof');
+    });
+
+    it('returns "needs-proof" when no strong string comes from a tool', () => {
+      // A case whose two talk clues both support the diagnosis.
+      const c = makeTestCase('case-9', 'test-dx');
+      const second = c.questions[1].clue;
+      if (second) second.supports = ['test-dx'];
+      const s = new CaseSession(c, mulberry32(7));
+      s.ask('case-9:q1');
+      s.ask('case-9:q2');
+      s.toggleString('case-9:q1-clue', 'test-dx');
+      s.toggleString('case-9:q2-clue', 'test-dx');
+      expect(s.supportingStrings('test-dx')).toHaveLength(2);
+      expect(s.diagnose('test-dx')).toBe('needs-proof');
+      // Adding a tool string completes the proof.
+      s.useTool('xray');
+      s.toggleString('case-9:xray-clue', 'test-dx');
+      expect(s.diagnose('test-dx')).toBe('cured');
+    });
+
+    it('returns "worse" if wrong diagnosis, even with strings tied to it', () => {
+      session.ask('case-1:q1');
+      session.useTool('xray');
+      session.toggleString('case-1:q1-clue', 'other-dx-1');
+      session.toggleString('case-1:xray-clue', 'other-dx-1');
+      expect(session.diagnose('other-dx-1')).toBe('worse');
+    });
+
+    it('counts every attempt', () => {
+      expect(session.attempts()).toBe(0);
+      session.diagnose('test-dx');
+      session.diagnose('test-dx');
+      expect(session.attempts()).toBe(2);
     });
   });
 });
-
 // ─── SaveStore tests ──────────────────────────────────────────────────────
 
 describe('LocalSaveStore', () => {
@@ -532,6 +609,20 @@ describe('StoryManager', () => {
       expect(result).toBe(false);
     });
 
+    it('scores a report question only for a correct first answer, and only once', () => {
+      manager.newRun();
+      manager.answerReport('q1', 'answer-1');
+      manager.answerReport('q1', 'answer-1');
+      expect(manager.snapshot().score).toBe(200);
+    });
+
+    it('a wrong first answer scores nothing, even if the second is right', () => {
+      manager.newRun();
+      expect(manager.answerReport('q1', 'other-1')).toBe(false);
+      expect(manager.answerReport('q1', 'answer-1')).toBe(true);
+      expect(manager.snapshot().score).toBe(0);
+      expect(manager.snapshot().report.q1First).toBe(false);
+    });
     it('records answer in state', () => {
       manager.newRun();
       manager.answerReport('q1', 'answer-1');

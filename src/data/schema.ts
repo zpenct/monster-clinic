@@ -101,8 +101,37 @@ export const FactSchema = z.object({
 
 export const PinSchema = z.object({
   type: PinTypeSchema,
-  x: z.number(),
-  y: z.number(),
+  x: z.number().min(0).max(422),
+  y: z.number().min(0).max(314),
+});
+
+// ─── Town map data (townmap.json) ─────────────────────────────────────────────
+
+/** Map interior in pixels (see layout.ts, TOWN.map). */
+export const MAP_W = 422;
+export const MAP_H = 314;
+
+const MapXSchema = z.number().min(0).max(MAP_W);
+const MapYSchema = z.number().min(0).max(MAP_H);
+
+export const TownPlaceSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  x: MapXSchema,
+  y: MapYSchema,
+});
+
+export const BackgroundCaseSchema = z.object({
+  id: z.string().min(1),
+  type: PinTypeSchema,
+  x: MapXSchema,
+  y: MapYSchema,
+  night: z.number().int().min(1).max(3),
+});
+
+export const TownMapSchema = z.object({
+  places: z.array(TownPlaceSchema).min(1),
+  background: z.array(BackgroundCaseSchema),
 });
 
 // ─── Diagnosis definition (top-level list) ───────────────────────────────────
