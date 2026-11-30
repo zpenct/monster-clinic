@@ -17,7 +17,9 @@
           "id": "vampire-anemia:diet",
           "text": "No market food for weeks",
           "source": "talk",
-          "supports": ["iron-deficiency-anemia"]
+          "supports": [
+            "iron-deficiency-anemia"
+          ]
         }
       },
       {
@@ -63,7 +65,9 @@
           "id": "vampire-anemia:stethoscope",
           "text": "Fast heart: 110 BPM",
           "source": "stethoscope",
-          "supports": ["iron-deficiency-anemia"]
+          "supports": [
+            "iron-deficiency-anemia"
+          ]
         }
       },
       "thermometer": {
@@ -71,7 +75,7 @@
         "caption": "Normal temperature.",
         "clue": {
           "id": "vampire-anemia:thermometer",
-          "text": "Temperature normal: 36.8 °C",
+          "text": "Temperature normal: 36.8 \u00c2\u00b0C",
           "source": "thermometer",
           "supports": []
         }
@@ -83,19 +87,31 @@
           "id": "vampire-anemia:microscope",
           "text": "Red cells small and pale",
           "source": "microscope",
-          "supports": ["iron-deficiency-anemia"]
+          "supports": [
+            "iron-deficiency-anemia"
+          ]
         }
       }
     },
     "diagnosis": "iron-deficiency-anemia",
-    "distractors": ["hypothermia", "arrhythmia"],
+    "distractors": [
+      "hypothermia",
+      "arrhythmia"
+    ],
     "worse": "Count Pallor sways and sits down hard. 'Was that... really it, Doctor?'",
     "fact": {
       "text": "Red blood cells use hemoglobin, which needs iron, to carry oxygen. With too little iron, red cells become small and pale, so the heart beats faster to deliver enough oxygen.",
-      "source": { "org": "TODO", "url": "TODO" },
+      "source": {
+        "org": "TODO",
+        "url": "TODO"
+      },
       "needsReview": true
     },
-    "pin": { "type": "other", "x": 76, "y": 70 }
+    "pin": {
+      "type": "other",
+      "x": 76,
+      "y": 70
+    }
   },
   {
     "id": "mummy-fracture",
@@ -115,7 +131,9 @@
           "id": "mummy-fracture:where",
           "text": "Swollen, painful upper arm",
           "source": "talk",
-          "supports": ["bone-fracture"]
+          "supports": [
+            "bone-fracture"
+          ]
         }
       },
       {
@@ -126,7 +144,9 @@
           "id": "mummy-fracture:sound",
           "text": "Heard a crack when he fell",
           "source": "talk",
-          "supports": ["bone-fracture"]
+          "supports": [
+            "bone-fracture"
+          ]
         }
       },
       {
@@ -146,12 +166,18 @@
         "view": "fracture",
         "film": "xray-mummy-fracture",
         "caption": "A gap in the upper-arm bone.",
-        "region": { "x": 96, "y": 64, "r": 20 },
+        "region": {
+          "x": 50,
+          "y": 74,
+          "r": 12
+        },
         "clue": {
           "id": "mummy-fracture:xray",
           "text": "Gap in the upper-arm bone on X-ray",
           "source": "xray",
-          "supports": ["bone-fracture"]
+          "supports": [
+            "bone-fracture"
+          ]
         }
       },
       "stethoscope": {
@@ -170,7 +196,7 @@
         "caption": "Normal temperature.",
         "clue": {
           "id": "mummy-fracture:thermometer",
-          "text": "Temperature normal: 36.9 °C",
+          "text": "Temperature normal: 36.9 \u00c2\u00b0C",
           "source": "thermometer",
           "supports": []
         }
@@ -187,14 +213,24 @@
       }
     },
     "diagnosis": "bone-fracture",
-    "distractors": ["osteoporosis", "arrhythmia"],
+    "distractors": [
+      "osteoporosis",
+      "arrhythmia"
+    ],
     "worse": "Ramses tries to lift his arm and yelps. Bandages unravel everywhere.",
     "fact": {
       "text": "An X-ray shows bones because they absorb more X-rays than soft tissue. A broken bone heals by growing new bone across the gap, and a sling or cast keeps the ends still while it heals.",
-      "source": { "org": "TODO", "url": "TODO" },
+      "source": {
+        "org": "TODO",
+        "url": "TODO"
+      },
       "needsReview": true
     },
-    "pin": { "type": "bone", "x": 126, "y": 206 }
+    "pin": {
+      "type": "bone",
+      "x": 126,
+      "y": 206
+    }
   },
   {
     "id": "werewolf-fever",
@@ -225,7 +261,9 @@
           "id": "werewolf-fever:others",
           "text": "Neighbours have the same fever",
           "source": "talk",
-          "supports": ["fever-infection"]
+          "supports": [
+            "fever-infection"
+          ]
         }
       },
       {
@@ -260,17 +298,21 @@
           "id": "werewolf-fever:stethoscope",
           "text": "Fast heart: 115 BPM",
           "source": "stethoscope",
-          "supports": ["fever-infection"]
+          "supports": [
+            "fever-infection"
+          ]
         }
       },
       "thermometer": {
         "celsius": 39.4,
-        "caption": "39.4 °C: fever.",
+        "caption": "39.4 \u00c2\u00b0C: fever.",
         "clue": {
           "id": "werewolf-fever:thermometer",
-          "text": "Fever: 39.4 °C",
+          "text": "Fever: 39.4 \u00c2\u00b0C",
           "source": "thermometer",
-          "supports": ["fever-infection"]
+          "supports": [
+            "fever-infection"
+          ]
         }
       },
       "microscope": {
@@ -280,19 +322,31 @@
           "id": "werewolf-fever:microscope",
           "text": "Many white blood cells",
           "source": "microscope",
-          "supports": ["fever-infection"]
+          "supports": [
+            "fever-infection"
+          ]
         }
       }
     },
     "diagnosis": "fever-infection",
-    "distractors": ["hypothermia", "iron-deficiency-anemia"],
+    "distractors": [
+      "hypothermia",
+      "iron-deficiency-anemia"
+    ],
     "worse": "Lupe's fur stands on end and steam rises off her ears.",
     "fact": {
-      "text": "A fever, about 38 °C or higher, is one way the body fights an infection. White blood cells multiply to attack the germs, and the heart beats faster when body temperature rises.",
-      "source": { "org": "TODO", "url": "TODO" },
+      "text": "A fever, about 38 \u00c2\u00b0C or higher, is one way the body fights an infection. White blood cells multiply to attack the germs, and the heart beats faster when body temperature rises.",
+      "source": {
+        "org": "TODO",
+        "url": "TODO"
+      },
       "needsReview": true
     },
-    "pin": { "type": "fever", "x": 376, "y": 268 }
+    "pin": {
+      "type": "fever",
+      "x": 376,
+      "y": 268
+    }
   },
   {
     "id": "skeleton-osteoporosis",
@@ -312,7 +366,9 @@
           "id": "skeleton-osteoporosis:sun",
           "text": "No sunlight for forty nights",
           "source": "talk",
-          "supports": ["osteoporosis"]
+          "supports": [
+            "osteoporosis"
+          ]
         }
       },
       {
@@ -323,7 +379,9 @@
           "id": "skeleton-osteoporosis:diet",
           "text": "Little milk or calcium lately",
           "source": "talk",
-          "supports": ["osteoporosis"]
+          "supports": [
+            "osteoporosis"
+          ]
         }
       },
       {
@@ -343,12 +401,18 @@
         "view": "porous",
         "film": "xray-skeleton-osteoporosis",
         "caption": "Bones look thin and porous.",
-        "region": { "x": 96, "y": 64, "r": 24 },
+        "region": {
+          "x": 96,
+          "y": 68,
+          "r": 25
+        },
         "clue": {
           "id": "skeleton-osteoporosis:xray",
           "text": "Bones thin and porous on X-ray",
           "source": "xray",
-          "supports": ["osteoporosis"]
+          "supports": [
+            "osteoporosis"
+          ]
         }
       },
       "stethoscope": {
@@ -367,7 +431,7 @@
         "caption": "Normal temperature.",
         "clue": {
           "id": "skeleton-osteoporosis:thermometer",
-          "text": "Temperature normal: 36.6 °C",
+          "text": "Temperature normal: 36.6 \u00c2\u00b0C",
           "source": "thermometer",
           "supports": []
         }
@@ -384,14 +448,24 @@
       }
     },
     "diagnosis": "osteoporosis",
-    "distractors": ["bone-fracture", "hypothermia"],
+    "distractors": [
+      "bone-fracture",
+      "hypothermia"
+    ],
     "worse": "Grandma Bonnie sighs, and something in her knee goes 'click'.",
     "fact": {
       "text": "Bone is living tissue that is rebuilt all the time. In osteoporosis, bones lose density and become thin and porous, so they break more easily. Calcium, vitamin D (made by the skin in sunlight) and exercise help keep bones strong.",
-      "source": { "org": "TODO", "url": "TODO" },
+      "source": {
+        "org": "TODO",
+        "url": "TODO"
+      },
       "needsReview": true
     },
-    "pin": { "type": "bone", "x": 92, "y": 284 }
+    "pin": {
+      "type": "bone",
+      "x": 92,
+      "y": 284
+    }
   },
   {
     "id": "frank-arrhythmia",
@@ -411,7 +485,9 @@
           "id": "frank-arrhythmia:pattern",
           "text": "Heart skips, rushes, then waits",
           "source": "talk",
-          "supports": ["arrhythmia"]
+          "supports": [
+            "arrhythmia"
+          ]
         }
       },
       {
@@ -422,7 +498,9 @@
           "id": "frank-arrhythmia:dizzy",
           "text": "Dizzy when the heart skips",
           "source": "talk",
-          "supports": ["arrhythmia"]
+          "supports": [
+            "arrhythmia"
+          ]
         }
       },
       {
@@ -457,7 +535,9 @@
           "id": "frank-arrhythmia:stethoscope",
           "text": "Irregular heartbeat",
           "source": "stethoscope",
-          "supports": ["arrhythmia"]
+          "supports": [
+            "arrhythmia"
+          ]
         }
       },
       "thermometer": {
@@ -465,7 +545,7 @@
         "caption": "Normal temperature.",
         "clue": {
           "id": "frank-arrhythmia:thermometer",
-          "text": "Temperature normal: 36.7 °C",
+          "text": "Temperature normal: 36.7 \u00c2\u00b0C",
           "source": "thermometer",
           "supports": []
         }
@@ -482,14 +562,24 @@
       }
     },
     "diagnosis": "arrhythmia",
-    "distractors": ["iron-deficiency-anemia", "fever-infection"],
+    "distractors": [
+      "iron-deficiency-anemia",
+      "fever-infection"
+    ],
     "worse": "Franky's bolts spark. The lamp flickers in sympathy.",
     "fact": {
       "text": "The heart has a natural pacemaker, the sinoatrial (SA) node, that sends the electrical signal for each beat. An ECG records those signals, and an irregular pattern means the beats are not evenly spaced.",
-      "source": { "org": "TODO", "url": "TODO" },
+      "source": {
+        "org": "TODO",
+        "url": "TODO"
+      },
       "needsReview": true
     },
-    "pin": { "type": "other", "x": 186, "y": 66 }
+    "pin": {
+      "type": "other",
+      "x": 186,
+      "y": 66
+    }
   },
   {
     "id": "ghost-hypothermia",
@@ -509,7 +599,9 @@
           "id": "ghost-hypothermia:outside",
           "text": "Lost in the cold fog all night",
           "source": "talk",
-          "supports": ["hypothermia"]
+          "supports": [
+            "hypothermia"
+          ]
         }
       },
       {
@@ -520,7 +612,9 @@
           "id": "ghost-hypothermia:numb",
           "text": "Edges feel numb",
           "source": "talk",
-          "supports": ["hypothermia"]
+          "supports": [
+            "hypothermia"
+          ]
         }
       },
       {
@@ -555,17 +649,21 @@
           "id": "ghost-hypothermia:stethoscope",
           "text": "Slow heart: 48 BPM",
           "source": "stethoscope",
-          "supports": ["hypothermia"]
+          "supports": [
+            "hypothermia"
+          ]
         }
       },
       "thermometer": {
         "celsius": 34.2,
-        "caption": "34.2 °C: too low.",
+        "caption": "34.2 \u00c2\u00b0C: too low.",
         "clue": {
           "id": "ghost-hypothermia:thermometer",
-          "text": "Temperature low: 34.2 °C",
+          "text": "Temperature low: 34.2 \u00c2\u00b0C",
           "source": "thermometer",
-          "supports": ["hypothermia"]
+          "supports": [
+            "hypothermia"
+          ]
         }
       },
       "microscope": {
@@ -580,13 +678,23 @@
       }
     },
     "diagnosis": "hypothermia",
-    "distractors": ["fever-infection", "arrhythmia"],
+    "distractors": [
+      "fever-infection",
+      "arrhythmia"
+    ],
     "worse": "Boo turns a shade bluer and frost forms on the window.",
     "fact": {
-      "text": "Hypothermia means body temperature has dropped below 35 °C. Shivering is the body making heat, and the heart slows as the body gets colder. Doctors warm the body up gradually.",
-      "source": { "org": "TODO", "url": "TODO" },
+      "text": "Hypothermia means body temperature has dropped below 35 \u00c2\u00b0C. Shivering is the body making heat, and the heart slows as the body gets colder. Doctors warm the body up gradually.",
+      "source": {
+        "org": "TODO",
+        "url": "TODO"
+      },
       "needsReview": true
     },
-    "pin": { "type": "cold", "x": 236, "y": 318 }
+    "pin": {
+      "type": "cold",
+      "x": 236,
+      "y": 318
+    }
   }
 ]

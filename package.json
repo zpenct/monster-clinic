@@ -11,6 +11,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "gen:sprites": "tsx scripts/gen-sprites.ts",
+    "gen:assets": "tsx scripts/gen-assets.ts",
+    "gen:contact-sheet": "tsx scripts/gen-contact-sheet.ts",
     "validate:cases": "tsx scripts/validate-cases.ts",
     "lint": "eslint .",
     "format": "prettier --write ."

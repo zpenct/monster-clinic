@@ -42,7 +42,13 @@ BASE = {
     # ghost (hypothermia)
     "pale": "#e6e1ef", "pale2": "#b9b0cf", "blue": "#4cc9f0", "blue2": "#2a7fb0",
     # UI/shared
-    "white": "#fff7e8", "ink": "#1a1423", "yellow": "#ffd23f",
+    "white": "#fff7e8", "ink": "#1a1423", "yellow": "#ffd23f", "cream": "#fff7e8",
+    # Palette colors from art-and-audio.md
+    "night0": "#16213e", "night3": "#574a7d",
+    "mist": "#b9b0cf", "lilac": "#8f7fc0", "paper": "#e8e0d0", "paper2": "#c2b6a3",
+    "red": "#e0435b", "red2": "#a8324f", "red3": "#6e1f3a",
+    "orange": "#f29e4c",
+    "cork": "#b07a45", "wood": "#6b4a2e", "wood2": "#9c6b3f", "wood3": "#4a321f",
 }
 
 STYLES = {
