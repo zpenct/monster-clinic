@@ -679,10 +679,10 @@
     ],
     "worse": "Boo turns a shade bluer and frost forms on the window.",
     "fact": {
-      "text": "Hypothermia is when body temperature drops below 35 \u00b0C (normal is around 37 \u00b0C). Shivering is one sign of it, and breathing can slow down. In hospital, doctors keep track of the heart rate and help the body warm up.",
+      "text": "Hypothermia means the body's temperature has dropped below 35 \u00b0C. Shivering is one sign of it, and breathing or the heart rate (how fast the heart beats) can slow down.",
       "source": {
-        "org": "NHS",
-        "url": "https://www.nhs.uk/conditions/hypothermia/"
+        "org": "MedlinePlus (NIH)",
+        "url": "https://medlineplus.gov/ency/article/000038.htm"
       }
     },
     "pin": {

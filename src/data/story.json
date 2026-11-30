@@ -63,7 +63,7 @@
       "wrong": "Not quite. Think about what the fog blocks, and what the skin makes in sunlight.",
       "options": [
         { "id": "well-water", "label": "The well water is poisoned" },
-        { "id": "fog-vitamin-d", "label": "The fog blocks sunlight, so skin makes less vitamin D, and bones weaken" },
+        { "id": "fog-vitamin-d", "label": "The fog blocks sunlight, so skin makes less of the vitamin D bones need" },
         { "id": "lightning", "label": "Lightning strikes in the fog" }
       ]
     }
