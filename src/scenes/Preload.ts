@@ -1,10 +1,56 @@
 /**
- * Preload scene.
+ * Preload scene: loads every texture, then starts Title.
+ * Asset keys follow structure.md: bg-*, patient-*, tool-*, toolbig-*, xray-*,
+ * blood-*, ecg-*, ui-*.
  */
 import Phaser from 'phaser';
 import { FONT_BODY, SZ, addText } from '../ui/widgets';
 import { CursorManager } from '../ui/CursorManager';
 import { BASE_SIZE, useBaseCamera } from '../ui/renderScale';
+
+const PATIENTS = ['vampire', 'mummy', 'werewolf', 'frank', 'skeleton', 'ghost'] as const;
+const CASE_IDS = [
+  'vampire-anemia',
+  'mummy-fracture',
+  'werewolf-fever',
+  'skeleton-osteoporosis',
+  'frank-arrhythmia',
+  'ghost-hypothermia',
+] as const;
+const BACKGROUNDS = ['clinic', 'desk', 'board', 'townmap', 'title', 'dawn'] as const;
+const TOOLS = ['xray', 'stethoscope', 'thermometer', 'microscope', 'chart'] as const;
+const BIG_TOOLS = ['stethoscope', 'thermometer', 'microscope', 'xray', 'ecg'] as const;
+const BLOOD = ['normal', 'anemia', 'infection'] as const;
+const ECG = ['normal', 'fast', 'slow', 'irregular'] as const;
+/** [texture key, file name in sprites/ui/] */
+const UI: readonly (readonly [string, string])[] = [
+  ['ui-panel', 'panel'],
+  ['ui-panel-dark', 'panel_dark'],
+  ['ui-button', 'button'],
+  ['ui-button-hover', 'button_hover'],
+  ['ui-button-pressed', 'button_pressed'],
+  ['ui-button-primary', 'button_primary'],
+  ['ui-button-primary-pressed', 'button_primary_pressed'],
+  ['ui-tab', 'tab'],
+  ['ui-tab-active', 'tab_active'],
+  ['ui-clue-card', 'clue_card'],
+  ['ui-diagnosis-card', 'diagnosis_card'],
+  ['ui-letter-paper', 'letter_paper'],
+  ['ui-pin-red', 'pin_red'],
+  ['ui-pin-blue', 'pin_blue'],
+  ['ui-map-pin-fever', 'map_pin_fever'],
+  ['ui-map-pin-bone', 'map_pin_bone'],
+  ['ui-map-pin-cold', 'map_pin_cold'],
+  ['ui-map-pin-other', 'map_pin_other'],
+  ['ui-heart-full', 'heart_full'],
+  ['ui-heart-empty', 'heart_empty'],
+  ['ui-stamp-cured', 'stamp_cured'],
+  ['ui-stamp-worse', 'stamp_worse'],
+  ['ui-xray-lens', 'xray_lens'],
+  ['ui-fog-a', 'fog_patch_a'],
+  ['ui-fog-b', 'fog_patch_b'],
+  ['ui-fog-c', 'fog_patch_c'],
+];
 
 export class Preload extends Phaser.Scene {
   private progressBar!: Phaser.GameObjects.Graphics;
@@ -12,17 +58,21 @@ export class Preload extends Phaser.Scene {
   private loadingText!: Phaser.GameObjects.Text;
   private hasError = false;
 
-  constructor() { super({ key: 'Preload' }); }
+  constructor() {
+    super({ key: 'Preload' });
+  }
 
   preload(): void {
     useBaseCamera(this);
     CursorManager.set('wait');
     this.createProgressBar();
 
+    const barX = BASE_SIZE.width / 2 - 100;
+    const barY = BASE_SIZE.height / 2;
     this.load.on('progress', (v: number) => {
       this.progressBar.clear();
-      this.progressBar.fillStyle(0xe8c94b, 1);
-      this.progressBar.fillRect(60, 86, 200 * v, 8);
+      this.progressBar.fillStyle(0xffd23f, 1);
+      this.progressBar.fillRect(barX, barY, 200 * v, 8);
     });
 
     this.load.on('loaderror', (file: Phaser.Loader.File) => {
@@ -32,101 +82,82 @@ export class Preload extends Phaser.Scene {
     });
 
     this.load.on('complete', () => {
-      if (!this.hasError) this.loadingText.setText('Ready!');
+      if (!this.hasError) this.loadingText.setText('Ready');
       CursorManager.set('default');
     });
 
-    // Backgrounds
-    this.load.image('bg-clinic',   'assets/backgrounds/clinic.png');
-    this.load.image('bg-desk',     'assets/backgrounds/desk.png');
-    this.load.image('bg-board',    'assets/backgrounds/board.png');
-    this.load.image('bg-townmap',  'assets/backgrounds/townmap.png');
-    this.load.image('bg-dawn',     'assets/backgrounds/dawn.png');
+    for (const n of BACKGROUNDS) this.load.image(`bg-${n}`, `assets/backgrounds/${n}.png`);
 
-    // Patient sprites (6 frames each, 128×128)
-    for (const p of ['vampire','mummy','werewolf','frank','skeleton','ghost']) {
+    // Patients: 6 frames of 128x128.
+    for (const p of PATIENTS) {
       this.load.spritesheet(`patient-${p}`, `assets/sprites/patients/${p}_128.png`, {
         frameWidth: 128,
         frameHeight: 128,
       });
-      this.load.image(`xray-${p}`, `assets/sprites/patients/${p}_xray.png`);
     }
 
-    // Tools
-    this.load.image('tool-xray',        'assets/sprites/tools/xray.png');
-    this.load.image('tool-stethoscope', 'assets/sprites/tools/stethoscope.png');
-    this.load.image('tool-thermometer', 'assets/sprites/tools/thermometer.png');
-    this.load.image('tool-microscope',  'assets/sprites/tools/microscope.png');
-    this.load.image('tool-chart',       'assets/sprites/tools/chart.png');
+    // Tool icons (64x64) and the larger in-use props.
+    for (const t of TOOLS) this.load.image(`tool-${t}`, `assets/sprites/tools/${t}.png`);
+    for (const t of BIG_TOOLS) this.load.image(`toolbig-${t}`, `assets/sprites/tools/big_${t}.png`);
 
-    // Medical findings
-    this.load.image('blood-normal',     'assets/sprites/blood/normal.png');
-    this.load.image('blood-anemia',     'assets/sprites/blood/anemia.png');
-    this.load.image('blood-infection',  'assets/sprites/blood/infection.png');
-    this.load.image('ecg-normal',       'assets/sprites/ecg/normal.png');
-    this.load.image('ecg-fast',         'assets/sprites/ecg/fast.png');
-    this.load.image('ecg-slow',         'assets/sprites/ecg/slow.png');
-    this.load.image('ecg-irregular',    'assets/sprites/ecg/irregular.png');
+    // Findings.
+    for (const b of BLOOD) this.load.image(`blood-${b}`, `assets/sprites/blood/${b}.png`);
+    for (const e of ECG) this.load.image(`ecg-${e}`, `assets/sprites/ecg/${e}.png`);
+    for (const c of CASE_IDS) this.load.image(`xray-${c}`, `assets/sprites/xray/${c}.png`);
 
-    // X-ray films
-    this.load.image('xray-vampire-anemia',      'assets/sprites/xray/vampire-anemia.png');
-    this.load.image('xray-mummy-fracture',      'assets/sprites/xray/mummy-fracture.png');
-    this.load.image('xray-werewolf-fever',      'assets/sprites/xray/werewolf-fever.png');
-    this.load.image('xray-skeleton-osteoporosis', 'assets/sprites/xray/skeleton-osteoporosis.png');
-    this.load.image('xray-frank-arrhythmia',    'assets/sprites/xray/frank-arrhythmia.png');
-    this.load.image('xray-ghost-hypothermia',   'assets/sprites/xray/ghost-hypothermia.png');
-
-    // UI
-    this.load.image('ui-panel',          'assets/sprites/ui/panel.png');
-    this.load.image('ui-button',         'assets/sprites/ui/button.png');
-    this.load.image('ui-button-pressed', 'assets/sprites/ui/button_pressed.png');
-    this.load.image('ui-clue-card',      'assets/sprites/ui/clue_card.png');
-    this.load.image('ui-diagnosis-card', 'assets/sprites/ui/diagnosis_card.png');
-    this.load.image('ui-pin',            'assets/sprites/ui/pin.png');
-    this.load.image('ui-stamp-cured',    'assets/sprites/ui/stamp_cured.png');
-    this.load.image('ui-stamp-worse',    'assets/sprites/ui/stamp_worse.png');
-    this.load.image('ui-heart-full',     'assets/sprites/ui/heart_full.png');
-    this.load.image('ui-heart-empty',    'assets/sprites/ui/heart_empty.png');
-    this.load.image('ui-letter-paper',   'assets/sprites/ui/letter_paper.png');
+    for (const [key, file] of UI) this.load.image(key, `assets/sprites/ui/${file}.png`);
   }
 
   create(): void {
-    if (!this.hasError) {
-      // Create patient idle animations (6 fps, loop)
-      const patients = ['vampire', 'mummy', 'werewolf', 'frank', 'skeleton', 'ghost'];
-      for (const p of patients) {
-        this.anims.create({
-          key: `patient-${p}-idle`,
-          frames: this.anims.generateFrameNumbers(`patient-${p}`, { start: 0, end: 5 }),
-          frameRate: 6,
-          repeat: -1,
-        });
-      }
-      this.scene.start('Title');
+    if (this.hasError) return;
+    // Patient idle animations (6 fps, loop).
+    for (const p of PATIENTS) {
+      this.anims.create({
+        key: `patient-${p}-idle`,
+        frames: this.anims.generateFrameNumbers(`patient-${p}`, { start: 0, end: 5 }),
+        frameRate: 6,
+        repeat: -1,
+      });
     }
+    this.scene.start('Title');
   }
 
   private createProgressBar(): void {
     const { width, height } = BASE_SIZE;
     this.progressBox = this.add.graphics();
-    this.progressBox.fillStyle(0x2a2d3e, 1);
-    this.progressBox.fillRect(58, 84, 204, 12);
+    this.progressBox.fillStyle(0x3d2f5c, 1);
+    this.progressBox.fillRect(width / 2 - 102, height / 2 - 2, 204, 12);
     this.progressBar = this.add.graphics();
-    this.loadingText = addText(this, width / 2, height / 2 - 20, 'Loading…', {
-      fontFamily: FONT_BODY, fontSize: SZ.body, color: '#c8d4e0',
+    this.loadingText = addText(this, width / 2, height / 2 - 20, 'Loading', {
+      fontFamily: FONT_BODY,
+      fontSize: SZ.body,
+      color: '#b9b0cf',
     }).setOrigin(0.5);
   }
 
   private showRetry(): void {
     const { width, height } = BASE_SIZE;
-    addText(this, width / 2, height / 2, 'Failed to load assets.', {
-      fontFamily: FONT_BODY, fontSize: SZ.body, color: '#ff6b6b',
+    addText(this, width / 2, height / 2 + 30, 'Failed to load assets.', {
+      fontFamily: FONT_BODY,
+      fontSize: SZ.body,
+      color: '#e0435b',
     }).setOrigin(0.5);
-    const btn = addText(this, width / 2, height / 2 + 20, '[ Retry ]', {
-      fontFamily: FONT_BODY, fontSize: SZ.body, color: '#e8c94b',
-    }).setOrigin(0.5).setInteractive();
-    btn.on('pointerover', () => CursorManager.set('pointer'));
-    btn.on('pointerout',  () => CursorManager.set('default'));
-    btn.on('pointerup',   () => { this.hasError = false; this.scene.restart(); });
+    const btn = addText(this, width / 2, height / 2 + 50, '[ Retry ]', {
+      fontFamily: FONT_BODY,
+      fontSize: SZ.body,
+      color: '#ffd23f',
+    })
+      .setOrigin(0.5)
+      .setInteractive();
+    btn.on('pointerover', () => {
+      CursorManager.set('pointer');
+    });
+    btn.on('pointerout', () => {
+      CursorManager.set('default');
+    });
+    btn.on('pointerup', () => {
+      this.hasError = false;
+      this.scene.restart();
+    });
   }
 }

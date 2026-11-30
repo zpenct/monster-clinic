@@ -19,7 +19,7 @@ export class Boot extends Phaser.Scene {
 
   create(): void {
     const fonts = Promise.allSettled(
-      ['400 8px Nunito', '600 8px Nunito', '700 14px Orbitron'].map((f) => document.fonts.load(f)),
+      ['400 16px "Pixelify Sans"', '700 16px "Pixelify Sans"', '400 8px Silkscreen', '700 8px Silkscreen'].map((f) => document.fonts.load(f)),
     );
     const timeout = new Promise((resolve) => setTimeout(resolve, FONT_TIMEOUT_MS));
     void Promise.race([fonts, timeout]).then(() => {

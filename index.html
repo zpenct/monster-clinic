@@ -6,17 +6,9 @@
     <meta name="description" content="Monster Clinic: Night Shift — be the night-shift doctor for monsters and learn real human physiology." />
     <title>Monster Clinic: Night Shift</title>
 
-    <!--
-      Font strategy:
-      - Orbitron (OFL) → game name on the title screen only
-      - Nunito (OFL)  → all other text (plain, readable at small sizes)
-    -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Nunito:wght@400;600&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Pixel fonts (OFL) are self-hosted: see src/style.css and public/assets/fonts/. -->
+    <link rel="preload" href="/assets/fonts/Silkscreen-Regular.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/assets/fonts/PixelifySans.ttf" as="font" type="font/ttf" crossorigin />
   </head>
   <body>
     <div id="game"></div>
