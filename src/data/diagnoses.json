@@ -1,0 +1,8 @@
+[
+  { "id": "iron-deficiency-anemia", "label": "Iron-deficiency anemia" },
+  { "id": "bone-fracture", "label": "Bone fracture" },
+  { "id": "fever-infection", "label": "Fever from an infection" },
+  { "id": "osteoporosis", "label": "Osteoporosis" },
+  { "id": "arrhythmia", "label": "Arrhythmia (irregular heartbeat)" },
+  { "id": "hypothermia", "label": "Hypothermia" }
+]

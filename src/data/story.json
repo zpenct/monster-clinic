@@ -1,0 +1,79 @@
+{
+  "prologue": [
+    {
+      "text": "The fog rolled in forty nights ago and never left. It smothers Hollowmere, the little town in the valley, and blocks even the sun."
+    },
+    {
+      "text": "The night market closed. The clinic opened. And the Mayor, old Ashgrove, hired a new doctor to work the long shifts."
+    },
+    {
+      "text": "Here is a letter waiting on the desk, in the Mayor's shaky hand."
+    }
+  ],
+  "letter": {
+    "from": "Mayor Ashgrove",
+    "text": "Dear Doctor,\n\nWelcome to Hollowmere. I know the fog is strange and the patients arrive tired and afraid. But we need you.\n\nKeep the clinic open. Keep careful notes. Something is wrong with this town, and it is not just the fog.\n\n— The Mayor"
+  },
+  "nights": [
+    {
+      "id": 1,
+      "title": "Night 1 · The 41st night of fog",
+      "cases": ["vampire-anemia", "mummy-fracture"],
+      "letter": {
+        "from": "Mayor Ashgrove",
+        "text": "Doctor,\n\nTwo cures already. Good work.\n\nBut I have heard of more fevers on Well Lane. The old well runs deep. I wonder if the water is as good as it once was.\n\n— The Mayor"
+      }
+    },
+    {
+      "id": 2,
+      "title": "Night 2 · The 42nd night of fog",
+      "cases": ["werewolf-fever", "skeleton-osteoporosis"],
+      "letter": {
+        "from": "Unknown",
+        "text": "Doctor,\n\nYou are doing well. But you have not looked at where they drink.\n\nAsk them. All of them. Where do they drink?"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Night 3 · The 43rd night of fog",
+      "cases": ["frank-arrhythmia", "ghost-hypothermia"],
+      "letter": {
+        "from": "Mayor Ashgrove",
+        "text": "Doctor,\n\nSix patients. Six clues. The town is waiting.\n\nLook at the map. Look at the fevers. Look at the fog. Tell me: what is making Hollowmere sick?\n\n— The Mayor"
+      }
+    }
+  ],
+  "report": {
+    "q1": {
+      "text": "Six fevers in three nights. Where is the sickness coming from?",
+      "answer": "old-well",
+      "lead": "Open lead: bone cases near the graveyard. Is the fog blocking the sunlight?",
+      "right": "Right. The fever pins bunch up around the Old Well. When cases cluster around one place, that place is the best lead.",
+      "wrong": "Not quite. Look at where the red fever pins are bunched together.",
+      "options": [
+        { "id": "night-market", "label": "The Old Night Market" },
+        { "id": "old-well", "label": "The Old Well" },
+        { "id": "graveyard", "label": "The Graveyard" }
+      ]
+    },
+    "q2": {
+      "text": "Why are more monsters getting weak bones?",
+      "answer": "fog-vitamin-d",
+      "right": "Right. Less sunlight means the skin makes less vitamin D, and vitamin D helps keep bones strong.",
+      "wrong": "Not quite. Think about what the fog blocks, and what the skin makes in sunlight.",
+      "options": [
+        { "id": "well-water", "label": "The well water is poisoned" },
+        { "id": "fog-vitamin-d", "label": "The fog blocks sunlight, so skin makes less of the vitamin D bones need" },
+        { "id": "lightning", "label": "Lightning strikes in the fog" }
+      ]
+    }
+  },
+  "johnSnow": {
+    "title": "Dr John Snow and the Broad Street Pump (1854)",
+    "text": "In 1854, cholera, a disease caused by bacteria (tiny germs) that can spread through contaminated water, struck the Soho area of London. A doctor called John Snow marked the cases on a map and saw they clustered around one water pump on Broad Street. The pump's handle was removed so that people could not use it.",
+    "source": {
+      "org": "London Museum",
+      "url": "https://www.londonmuseum.org.uk/collections/london-stories/john-snow-cholera-broad-street-pump/"
+    }
+  }
+}

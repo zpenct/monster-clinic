@@ -1,122 +1,111 @@
-# Implementation Plan
+# Implementation Plan (v2)
 
-Tasks are ordered so the game is playable as early as possible. Tasks marked `*` are optional/stretch. Each task lists the requirements it satisfies.
+v2 turns the game into the story "The Long Fog". Phase 0 lists v1 work that already exists in the repo: verify it and tick it, do not rebuild it. Tasks marked `*` are optional. Each task names the requirements it satisfies.
 
-- [ ] 1. Set up the project
-  - Create a Vite + TypeScript (strict) project with Phaser 3, ESLint, Prettier, Vitest, fast-check, zod and Playwright.
-  - Add scripts: `dev`, `build`, `test`, `test:e2e`, `validate:cases`. Add `"prebuild": "npm run validate:cases"` so case validation runs automatically before every production build.
-  - Add MIT `LICENSE`, `README.md`, and make sure `.kiro/` is committed and not in `.gitignore`.
-  - Configure Phaser: 320×180, `pixelArt: true`, `Scale.FIT`, `autoCenter`, `Phaser.AUTO` renderer, scenes Boot, Preload, Title, Clinic, FactCard, Results.
-  - _Requirements: 14.4_
+**Status (30 Nov 2026):** tasks 1–6 and 9.1 are done and checked in the browser; italic notes say where the build differs from the plan. Open: hooks (0.4, 1.5), the first-pass leftovers in 2.6, audio (7), settings and polish (8), playtest (9.2), submission (10.2–10.5) and stretch (11). Work is committed on branch `v2-story`.
 
-- [ ] 2. Build the core game rules (no Phaser)
-  - [ ] 2.1 Create `src/core/types.ts` with `Case`, `Findings`, `ShiftState`, `ToolId`, and a `DiagnosisDef` (id + label) type as in design.md. `Case.diagnosis` is a diagnosis id string; labels resolve from the top-level `diagnoses` list.
-    - _Requirements: 11.1_
-  - [ ] 2.2 Implement a seeded RNG (`mulberry32`) with `next`, `pick`, `shuffle`.
-    - _Requirements: 9.1_
-  - [ ] 2.3 Implement `scoreRules.ts` (`pointsFor`) and °C→°F conversion.
-    - _Requirements: 5.2, 9.2_
-  - [ ] 2.4 Implement `ShiftManager`: start (accepts optional seed, re-seeds RNG each call with `Date.now()` by default), current, useTool, options (resolves labels from the top-level `diagnoses` list), diagnose, next, badges (perfect-shift only).
-    - _Requirements: 7.1, 8.1, 8.2, 9.1–9.4, 10.2_
-  - [ ]* 2.5 Unit tests for scoring, conversion and every ShiftManager transition.
-    - _Requirements: 9.2, 9.3, 9.4_
+- [x] 0. Phase 0: verify existing v1 work (tick each item that exists and passes)
+  - [x] 0.1 Project scaffold: Vite + TS strict + Phaser 3 pinned, ESLint, Prettier, Vitest, fast-check, zod, Playwright, MIT licence, `prebuild` runs `validate:cases`, `.kiro` committed.
+  - [x] 0.2 Core v1 modules: seeded RNG, `scoreRules`/`cToF`, `ShiftManager` with unit tests.
+  - [x] 0.3 v1 data: `cases.json` with top-level `diagnoses`, zod schema, `validate-cases` script, property tests.
+  - [ ] 0.4 Hooks: "Validate cases on save" (command, no absolute paths) and "medical accuracy review" (agent). *Both hooks exist; the validate hook still has an absolute path.*
+  - [x] 0.5 Scenes from v1 tasks 5–6 (Preload, Title, Clinic skeleton) if built. *Rewritten in phases 3–6.*
+  - [x] 0.6 Run `npm run test` and `npm run build`; both pass before starting Phase 1.
 
-- [ ] 3. Case data and validation
-  - [ ] 3.1 Write the zod schema in `src/data/schema.ts` matching design.md, including the top-level `diagnoses` array (id + label) and the per-case fields.
-    - _Requirements: 11.1, 11.2_
-  - [ ] 3.2 Write `src/data/cases.json` with the top-level `diagnoses` list, the 5 MVP cases and the ghost stretch case using the case pool table in design.md and fact drafts from `docs/PRD.md` §9. Mark every fact `needsReview: true` with `TODO` source URLs.
-    - _Requirements: 11.1_
-  - [ ] 3.3 Implement `scripts/validate-cases.ts` (`npm run validate:cases`): schema, distractors, diagnosis/distractor ids exist in the `diagnoses` list, key evidence, source URL (hard error when `NODE_ENV=production`, warning in dev), BPM/temperature label ranges; print pass/fail per case. Runs automatically via the `prebuild` hook before `vite build`.
-    - _Requirements: 11.2–11.6_
-  - [ ] 3.4 Property-based tests for Correctness Properties 1–7 in design.md.
-    - _Requirements: 7.1, 9.1, 9.2, 9.3, 11.3, 11.4_
-  - [ ] 3.5 Create agent hook "Validate cases on save": when `src/data/cases.json` is saved, run `npm run validate:cases`, then review changed facts against `.kiro/steering/medical-accuracy.md` and report problems.
-    - _Requirements: 11.2–11.6_
+- [ ] 1. Migrate the foundation to v2
+  - [x] 1.1 Change base resolution to 640×360 in the Phaser config and update existing scenes' layout constants; keep whole-number scaling and `pixelArt: true`. *The canvas renders at a whole multiple (1–4×) of the base size.*
+    - _Requirements: 13.1_
+  - [x] 1.2 Replace `src/core/types.ts` with the v2 types in design.md (Clue, Question, Findings with clues, Case, Night, SessionState, RunState).
+    - _Requirements: 10.1_
+  - [x] 1.3 Split data into `diagnoses.json`, `cases.json`, `story.json`, `townmap.json` using the content in design.md (Case content, story.json, townmap.json). Keep every fact `needsReview: true` and every URL `"TODO"`. *Facts were replaced by sourced text in 9.1; the JSON files are now the source of truth.*
+    - _Requirements: 10.1_
+  - [x] 1.4 Update the zod schema and `validate-cases` for v2 rules (3 questions, clue supports, ≥2 supporting clues with ≥1 tool clue, references across files, TODO URL dev/prod). *Also checks fact wording, the John Snow card and the map data.*
+    - _Requirements: 10.2–10.7_
+  - [ ] 1.5 Update the "Validate cases on save" hook pattern to `src/data/*.json`. *Open: it still matches only `cases.json` and uses an absolute path.*
+    - _Requirements: 10.1_
 
-- [ ] 4. Art assets (pixel art, project palette)
-  - [ ] 4.1 Write `scripts/gen-sprites.ts` (or `.py`) that draws sprites procedurally from the palette in `.kiro/steering/art-and-audio.md`, so assets can be regenerated after tweaks.
-  - [ ] 4.2 Generate the 6 patient sprites and their X-ray versions with identical silhouettes (design.md Asset Manifest).
-  - [ ] 4.3 Generate tool icons, blood smears, ECG strips, UI panel/buttons, stamp, lens and hearts.
-  - [ ] 4.4 Generate the clinic background (320×180) and the 1280×720 cover image.
-  - [ ] 4.5 Use the browser MCP to screenshot a contact sheet and review readability at 1× and 4×; fix anything unclear.
-  - _Requirements: 3.1, 3.3, 6.1, 13.4_
+- [ ] 2. Core game logic (pure TS, no Phaser)
+  - [x] 2.1 `CaseSession`: ask (max 2), useTool (clue once), options (shuffled once), toggleString, counts, diagnose → cured / needs-proof / worse. *Proof rule: two supporting strings, one from a tool; plus `Runtime` for the flow across a patient.*
+    - _Requirements: 3.2, 3.3, 4.2, 4.7, 5.1–5.4_
+  - [x] 2.2 `scoring.ts`: caseScore, reportScore, cToF. *The file is `scoreRules.ts`.*
+    - _Requirements: 4.5, 9.1_
+  - [x] 2.3 `StoryManager`: newRun (re-seed), continueRun, currentCase, finishCase, startNextNight, retryNight snapshot, answerReport, ending, badges.
+    - _Requirements: 2.1–2.5, 7.1, 7.2, 8.5, 8.6, 9.1, 9.3_
+  - [x] 2.4 `SaveStore` with localStorage + in-memory fallback; ignore corrupt saves.
+    - _Requirements: 2.5_
+  - [x] 2.5 Unit tests for 2.1–2.4.
+  - [ ] 2.6 Property tests for Correctness Properties 1–10 in design.md; remove or adapt v1 ShiftManager tests. *Property tests exist and pass. Open: `ShiftManager` and its tests are still in the repo (type errors, unused by the game).*
 
-- [ ] 5. Preload, Boot and Title scenes
-  - [ ] 5.1 Preload every asset by key with a progress bar and a Retry on error.
-    - _Requirements: 1.3, 1.4_
-  - [ ] 5.2 Title scene: background, title, Start, Settings, disclaimer; first input unlocks audio.
-    - _Requirements: 1.1, 1.2, 10.4_
+- [ ] 3. Assets (generator-based, see asset-pipeline.md)
+  - [x] 3.1 Install the shipped patient sprites (vampire, mummy, werewolf `_128.png`) and add `npm run gen:sprites`.
+  - [x] 3.2 Add `frank`, `skeleton` and `ghost` to `tools/gen_patients.py` following the existing patients and the idle table in asset-pipeline.md; generate and review the PNGs.
+  - [x] 3.3 Add an X-ray film generator: one 192×128 film per case (normal, fracture gap + ring, porous dotted, empty "???"); store each film's `region` in image-local px in cases.json. *Films are 256×160 and the ring is drawn by code, not baked in.*
+  - [x] 3.4 Generate tool icons (32×32), blood smears (96×96), ECG strips (192×48, irregular 384×48). *Icons are 64×64, smears 128×128; in-use props (`big_*`) added.*
+  - [x] 3.5 Generate UI sprites (panel, button, clue card, diagnosis card, pin, stamps, hearts, letter paper) and the five 640×360 backgrounds (clinic, desk, corkboard, town map with the places in townmap.json, dawn). *Plus tabs, map pins, fog patches and the title background (six backgrounds).*
+  - [x] 3.6 Preload all assets and create the six `patient-*-idle` animations (6 fps, loop).
+    - _Requirements: 1.4, 12.4_
 
-- [ ] 6. Clinic scene skeleton
-  - [ ] 6.1 Layout: background, HUD (hearts, score, n/5), patient at 2× in the lamp light, case notes panel, dialog box, tool tray, chart button (see layout in design.md).
-    - _Requirements: 9.5_
-  - [ ] 6.2 Patient arrival animation + sound and typewriter complaint with skip.
-    - _Requirements: 2.1–2.4_
-  - [ ] 6.3 Reusable widgets: 9-slice Panel, Button (keyboard focus ring), Dialog, ToolTray.
-    - _Requirements: 13.1, 13.2_
+- [ ] 4. Title, prologue and story flow
+  - [x] 4.1 Title: Start, Continue (if save), Settings, disclaimer; audio unlock. *Settings waits for 8.1.*
+    - _Requirements: 1.1, 1.2_
+  - [x] 4.2 Prologue scene: 3 typewriter panels, skip, Mayor's letter.
+    - _Requirements: 1.2, 1.3_
+  - [x] 4.3 Night title card + HUD (night, clock, hearts, score) + tab bar (TALK / EXAMINE / EVIDENCE · n). *The tab bar also has TOWN MAP.*
+    - _Requirements: 2.2, 3.5, 7.1_
 
-- [ ] 7. Tools
-  - [ ] 7.1 `ClinicTool` interface and tool switching in the tray.
-    - _Requirements: 3.5_
-  - [ ] 7.2 XRayTool: GeometryMask lens over the X-ray sprite. Create a `Graphics` object pre-drawn as a filled circle (radius 20 base px) and call `createGeometryMask()` on it; move the lens by updating `graphics.x` / `graphics.y` on pointer move and arrow key input (no redraw needed). Verify the exact mask API with Context7 before implementing. Pointer/touch/arrow control, hum loop, region detection (region coordinates stored in 48×48 sprite-local px; XRayTool converts to world space using the patient sprite's position and scale at activation time), "Bones look normal" note.
-    - _Requirements: 3.1–3.5_
-  - [ ] 7.3 StethoscopeTool: heartbeat loop per rhythm played at `rate = caseBpm / loopBpm` (loop base BPMs: normal 72, fast 120, slow 40, irregular ~75). ECG monitor is a `TileSprite` using `ecg-<rhythm>` texture; advance `tilePositionX` each frame scaled by the same rate factor. BPM text, note.
-    - _Requirements: 4.1–4.4_
-  - [ ] 7.4 ThermometerTool: measuring animation, beep, °C/°F reading with label, note.
-    - _Requirements: 5.1–5.3_
-  - [ ] 7.5 MicroscopeTool: focusing animation, smear view, caption, note.
-    - _Requirements: 6.1–6.3_
+- [ ] 5. Clinic views
+  - [x] 5.1 TalkView: patient idle sprite in lamp light, name plate, typewriter dialogue with blips, 3 questions (2 allowed), clue chip pop. *The EVIDENCE tab badge pops instead of a "+ CLUE" chip.*
+    - _Requirements: 3.1–3.4_
+  - [x] 5.2 ExamineView desk: patient window, tool tray (lift on pick), chart with handwrite-in findings. *Built as a tray of four cards plus one tool stage in the right-hand panel; findings are listed in the tray instead of a chart.*
+    - _Requirements: 4.1, 4.2, 4.7_
+  - [x] 5.3 X-ray on the lightbox (scan line, region ring from image-local coords). *A draggable lens finds the region; no scan line.*
+    - _Requirements: 4.3_
+  - [x] 5.4 Stethoscope (rate-scaled heartbeat, ECG TileSprite, BPM), thermometer (°C/°F + label), microscope (focus-in + caption). *°F waits for settings (8.1); the heartbeat sound waits for audio (7).*
+    - _Requirements: 4.4–4.6_
+  - [x] 5.5 EvidenceView: clue cards, 3 diagnosis cards, string tie/untie with draw-in, counts, keyboard selection, Diagnose with the three outcomes, feedback strip. *A full-screen `EvidenceBoard` scene with a hint box as the feedback strip.*
+    - _Requirements: 5.1–5.5, 12.1_
+  - [x] 5.6 Outcomes: CURED stamp + jingle; "gets worse" tint + lamp flicker + heart loss; FactCard scene. *The lamp flicker is coded but not yet confirmed in a screenshot; jingles wait for audio.*
+    - _Requirements: 5.4, 6.1, 6.2, 7.1_
+  - [x] 5.7 NightEnd scene (summary + letter) and ClinicClosed (retry night). *Letter and Clinic Closed (in `Results`) are done; the night summary of patients and score is still open.*
+    - _Requirements: 2.3, 7.2_
 
-- [ ] 8. Diagnosis, outcome and progression
-  - [ ] 8.1 Diagnosis chart overlay with 3 shuffled options, case notes, confirm, and the "Diagnose without examining?" check.
-    - _Requirements: 7.1–7.3_
-  - [ ] 8.2 Correct outcome: cure animation, CURED stamp, sound, points (+ Sharp Eye +50 bonus shown in-scene if earned, not as a results badge).
-    - _Requirements: 8.1, 9.2_
-  - [ ] 8.3 Wrong outcome: "gets worse" animation (patient tints greener, lamp flickers unless reduce-motion), sound, heart lost, correct answer shown.
-    - _Requirements: 8.2, 13.3_
-  - [ ] 8.4 FactCard scene: fact text, source org, Continue → next case or Results.
-    - _Requirements: 8.3, 8.4_
-  - [ ] 8.5 Results scene: jingle, score, correct count, Perfect Shift badge if earned, conditions seen, Play Again (re-seeds RNG with new `Date.now()` seed), disclaimer.
-    - _Requirements: 9.3, 9.4, 10.1–10.4_
+- [ ] 6. Town Report and endings
+  - [x] 6.1 TownMap scene: map background, pins for treated + background cases (colour AND shape), tooltips on hover/focus/tap. *Tooltips are still open. The map also opens from the tab on any night.*
+    - _Requirements: 8.1, 8.3, 12.5_
+  - [x] 6.2 Layer toggles and drifting fog layer.
+    - _Requirements: 8.2, 12.4_
+  - [x] 6.3 Two report questions with map ring feedback, hints, first-try scoring, John Snow history card. *One attempt per question, text feedback instead of a map ring, options shuffled with the seeded RNG.*
+    - _Requirements: 8.4–8.6, 9.1_
+  - [x] 6.4 Ending scene: Dawn / Partial text, score, badges, conditions learned, Play Again, disclaimer. *Done in `Results`; the "conditions learned" list is still open. The fog thins in steps at dawn.*
+    - _Requirements: 8.6, 9.2, 9.3_
 
-- [ ] 9. Audio
-  - [ ] 9.1 Create all SFX and the music loop listed in the Audio Manifest (chiptune; e.g. a small WebAudio/numpy synth script in `scripts/gen-audio.*`, or jsfxr for SFX). Export `.ogg` + `.mp3`; loops must be seamless.
-  - [ ] 9.2 `AudioManager`: play/loop/stop/music, volumes, mute, unlock on first input, pause on tab hidden.
-    - _Requirements: 12.1, 12.4_
-  - [ ] 9.3 Wire sounds into every scene and tool; dialog blip with random pitch.
-    - _Requirements: 2.1, 3.2, 4.1, 5.1, 6.1, 8.1, 8.2, 10.1_
+- [ ] 7. Audio
+  - [ ] 7.1 Create music and SFX in the Audio Manifest (chiptune synth script in `tools/` or jsfxr), `.ogg` + `.mp3`, seamless loops.
+  - [ ] 7.2 `AudioManager` (unlock, volumes, mute, pause on hidden) and wire every sound.
+    - _Requirements: 11.1, 11.3_
 
-- [ ] 10. Settings and accessibility
-  - [ ] 10.1 Settings overlay: music/SFX volume, mute, °C/°F, text size, reduce motion; persist with localStorage fallback.
-    - _Requirements: 5.2, 12.2, 12.3, 13.3_
-  - [ ] 10.2 Full keyboard navigation and visible focus; X-ray lens movable with arrow keys (updates `graphics.x/y`, no redraw).
-    - _Requirements: 13.1, 13.2_
-  - [ ] 10.3 Contrast and minimum text size check on all panels.
-    - _Requirements: 13.6_
-  - [ ] 10.4 Portrait "Rotate your device" overlay; touch hit areas at least 24×24 base px for every interactive element.
-    - _Requirements: 13.2, 14.3_
-
-- [ ] 11. Quality, performance and deploy
-  - [ ] 11.1 Playwright smoke test for one full shift with screenshots.
-    - _Requirements: 1.1–10.4_
-  - [ ] 11.2 Check FPS on a phone and asset size under 5 MB; compress PNG/OGG if needed.
-    - _Requirements: 14.1, 14.2_
-  - [ ] 11.3 Agent hook "Test on scene save": when a file in `src/scenes/` or `src/core/` is saved, run the related Vitest tests.
-  - [ ] 11.4 Deploy to Vercel; confirm the live URL works in a private window and on a phone.
-
-- [ ] 12. Content review (humans)
-  - [ ] 12.1 Verify every fact against a reputable source, fill in `source.url`, set `needsReview: false`.
+- [ ] 8. Settings, accessibility, quality
+  - [ ] 8.1 Settings overlay with persistence and fallback.
     - _Requirements: 11.2_
-  - [ ] 12.2 Playtest with 3 people outside the team (ideally one 10–14-year-old); fix confusing text.
+  - [ ] 8.2 Keyboard navigation everywhere, visible focus, 24×24 hit areas, reduce-motion paths, portrait overlay. *Done: keyboard on every screen, focus rings, 24×24 hit areas, reduce-motion paths. Open: portrait overlay and a contrast audit.*
+    - _Requirements: 12.1–12.6, 13.2_
+  - [ ] 8.3 Playwright smoke test (design.md Testing Strategy) with screenshots.
+  - [ ] 8.4 Performance and size check (< 8 MB, 60 FPS on a phone).
+    - _Requirements: 13.2, 13.3_
+  - [ ] 8.5 Deploy to Vercel; test the live URL in a private window and on a phone.
 
-- [ ] 13. Submission
-  - [ ] 13.1 Record a demo video under 3 minutes: hook (10 s), one full case end to end, quick montage of other patients, then the Kiro workflow (specs, steering, hooks, MCP, property tests). Upload public to YouTube.
-  - [ ] 13.2 Write the Devpost write-up with a "Summary for Judges" section, a Kiro feature table, and links to `.kiro/` evidence.
-  - [ ] 13.3 Publish a blog post and a social post with the official hashtag during the submission period.
-  - [ ] 13.4 Final checklist: public GitHub repo, MIT licence visible, `.kiro/` at root, live URL, video link, category Costume Contest, bonus categories selected. Submit before Thu 3 Dec.
+- [ ] 9. Content review (humans)
+  - [x] 9.1 Check every fact and the John Snow card against a reputable source, fill the URLs, set `needsReview: false`. *Done 30 Nov: NHS, Mayo Clinic, MedlinePlus and London Museum pages. The author checked the first six URLs; the ghost card (MedlinePlus) was checked by opening the page and matching its symptom list. `npm run build` passes with production validation.*
+  - [ ] 9.2 Playtest with 3 people outside the team; fix confusing lines.
 
-- [ ]* 14. Stretch
-  - [ ]* 14.1 Enable the ghost hypothermia case.
-  - [ ]* 14.2 Shareable result card image.
-  - [ ]* 14.3 Teacher mode: choose which cases appear.
-  - [ ]* 14.4 Additional language (e.g. Indonesian) for in-game text.
+- [ ] 10. Submission
+  - [x] 10.1 README: how to play, how it was built with Kiro (specs, steering, hooks, MCP, property tests, generator pipeline), asset credits. *MCP is not claimed: no MCP server is configured in the repo.*
+  - [ ] 10.2 Demo video under 3 minutes: hook, one full patient, evidence board, map reveal, Kiro workflow.
+  - [ ] 10.3 Devpost write-up with "Summary for Judges" and a Kiro feature table; category Costume Contest; bonus prizes selected.
+  - [ ] 10.4 Blog post and social post with the official hashtag.
+  - [ ] 10.5 Final check: public repo, licence visible, `.kiro/` at root, live URL, video link. Submit before Fri 4 Dec 20:00 WITA.
+
+- [ ]* 11. Stretch
+  - [ ]* 11.1 Share card image of the ending.
+  - [ ]* 11.2 Indonesian language option.
+  - [ ]* 11.3 Teacher mode (pick cases, hide scores).

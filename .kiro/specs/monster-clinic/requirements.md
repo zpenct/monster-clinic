@@ -1,173 +1,190 @@
-# Requirements Document
+# Requirements Document (v2)
 
 ## Introduction
 
-Monster Clinic: Night Shift is a browser game in which the player acts as the night-shift doctor at a clinic for monsters. For each patient the player gathers evidence with four tools (X-ray, stethoscope, thermometer, microscope), chooses a diagnosis from three options, and sees a fact card about real human physiology. A night shift has five patients, three hearts, and a score. The game is built with Phaser 3 and TypeScript, runs as a static site on desktop and mobile, and targets the Kiroween 2026 Costume Contest category. Product context: `docs/PRD.md`.
+Monster Clinic: The Long Fog is a short story-driven browser game. Over three nights the player, a new night doctor in the fog-bound monster town of Hollowmere, treats six patients. For each patient they ask questions, examine with four tools, tie clue cards to a diagnosis on an evidence board, and read a fact card about real human physiology. After Night 3 they use a town map of all cases to find the source of an outbreak. Built with Phaser 3 + TypeScript as a static site for desktop and mobile. Product context: `docs/PRD.md`.
+
+v2 replaces the v1 five-patient quiz. Requirements kept from v1 are marked *(v1)*.
 
 ## Glossary
 
-- **Case:** one patient with a complaint, tool findings, three diagnosis options and a fact card.
-- **Finding:** what one tool reveals for a case (e.g. heart rhythm "fast, 110 BPM").
-- **Night shift:** one play session of 5 cases.
-- **Hearts:** the player's lives (clinic reputation), starting at 3.
-- **Sharp Eye bonus:** extra points when a case is solved correctly with 2 tools or fewer.
-- **Lens:** the circular area that reveals the X-ray sprite over the normal patient sprite.
+- **Night:** a chapter with 2 patients and a closing letter. There are 3 nights.
+- **Case:** one patient: complaint, 3 questions, 4 tool findings, a diagnosis, 2 distractors, a fact card.
+- **Clue:** a card produced by a question answer or a tool finding. Each clue may *support* zero or more diagnoses.
+- **String:** a link the player ties from a clue to a diagnosis card on the evidence board.
+- **Supporting string** (also "strong string"): a string whose clue supports that diagnosis. A diagnosis is *proven* by at least two supporting strings, at least one of them from a tool.
+- **Night clock:** the HUD clock. A night starts at 22:00; each new question and each new tool adds 10 minutes. It is cosmetic: no rule depends on it.
+- **Reputation:** the player's lives, 3 hearts.
+- **Town Report:** the two-question deduction on the town map after Night 3.
+- **Background case:** a logbook case on the map that the player did not treat.
 
 ## Requirements
 
-### Requirement 1: Title screen and start
+### Requirement 1: Title, prologue and start
 
-**User Story:** As a player, I want a clear title screen, so that I know what the game is and can start quickly.
-
-#### Acceptance Criteria
-
-1. WHEN the game finishes loading THEN the system SHALL show the title screen with the game name, a Start button, a Settings button and the medical disclaimer.
-2. WHEN the player activates Start by click, tap, Enter or Space THEN the system SHALL unlock audio and begin a new night shift.
-3. WHILE assets are loading THE system SHALL show a progress bar.
-4. IF an asset fails to load THEN the system SHALL show a friendly error message with a Retry button.
-
-### Requirement 2: Patient arrival and complaint
-
-**User Story:** As a player, I want each patient to introduce their problem, so that I know what to investigate.
+**User Story:** As a player, I want a clear title and a short intro, so that I understand who I am and why the town needs me.
 
 #### Acceptance Criteria
 
-1. WHEN a case starts THEN the system SHALL play the arrival sound and animate the patient into the exam spot.
-2. WHEN the patient arrives THEN the system SHALL show the patient's name and complaint in a dialog box with typewriter text.
-3. WHEN the player clicks, taps or presses a key during the typewriter effect THEN the system SHALL show the full text immediately.
-4. WHEN the complaint is fully shown THEN the system SHALL enable the tool tray and the diagnosis chart button.
+1. WHEN loading finishes THEN the system SHALL show the title screen with the game name, Start, Continue (only if an unfinished run is saved) and the medical disclaimer. Settings is added with Requirement 11.
+2. WHEN the player activates Start THEN the system SHALL unlock audio and play the prologue of 3 panels with typewriter text.
+3. WHEN the player clicks, taps or presses a key during a panel's typewriter THEN the system SHALL show the full text; a second input SHALL advance; a Skip button (or Esc) SHALL jump to the Mayor's letter, and BEGIN SHIFT SHALL start Night 1.
+4. WHILE assets load THE system SHALL show a progress bar; IF an asset fails THEN it SHALL show a message and Retry. *(v1)*
 
-### Requirement 3: X-ray tool
+### Requirement 2: Story progression
 
-**User Story:** As a player, I want to look through the patient with an X-ray lens, so that I can check their bones.
-
-#### Acceptance Criteria
-
-1. WHEN the player selects the X-ray tool THEN the system SHALL show a circular lens that reveals the patient's X-ray sprite only inside the lens.
-2. WHILE the X-ray tool is active THE system SHALL move the lens with the pointer, finger, or arrow keys and play a looping hum.
-3. WHEN the lens covers the case's abnormal region for at least 0.5 seconds THEN the system SHALL highlight the finding and add it to the case notes.
-4. IF the case has no abnormal X-ray finding THEN the system SHALL add "Bones look normal" to the case notes after the player has scanned for 2 seconds.
-5. WHEN the player deselects the X-ray tool THEN the system SHALL hide the lens and stop the hum.
-
-### Requirement 4: Stethoscope tool
-
-**User Story:** As a player, I want to listen to the heart, so that I can tell if its rhythm is normal.
+**User Story:** As a player, I want the story to unfold night by night, so that each patient feels like part of a mystery.
 
 #### Acceptance Criteria
 
-1. WHEN the player uses the stethoscope THEN the system SHALL loop the heartbeat sound for the case's rhythm (normal, fast, slow or irregular).
-2. WHEN the heartbeat plays THEN the system SHALL show an animated ECG strip and the BPM value as text.
-3. WHEN the stethoscope is used THEN the system SHALL add the rhythm and BPM to the case notes.
-4. WHERE sound is muted THE system SHALL still show the ECG strip and BPM text.
+1. THE system SHALL play nights in a fixed order (Night 1 → 3), each with its 2 cases in the order given in `story.json`.
+2. WHEN a night starts THEN the system SHALL show a title card ("Night 2 · 41st night of fog") and the clinic clock.
+3. WHEN both cases of a night are finished THEN the system SHALL show the night summary (patients, results, score) and that night's letter.
+4. WHEN Night 3's second case is finished THEN the system SHALL open the Town Report.
+5. WHEN a night is completed THEN the system SHALL save progress (night index, score, reputation, results) in localStorage, and IF storage is unavailable THEN keep it in memory without errors.
+6. THE HUD clock SHALL follow the night clock rule in the Glossary, and RESTART or Retry Night SHALL reset it to 22:00.
+7. WHEN the ending is reached THEN the system SHALL clear the saved run so that Continue is not offered for a finished story.
 
-### Requirement 5: Thermometer tool
+### Requirement 3: Talk (history-taking)
 
-**User Story:** As a player, I want to measure body temperature, so that I can spot fever or cold.
-
-#### Acceptance Criteria
-
-1. WHEN the player uses the thermometer THEN the system SHALL play the beep sound and show the reading in °C after a 1-second measuring animation.
-2. WHERE the player has chosen °F in settings THE system SHALL show the reading in °F, converted from the same value.
-3. WHEN the reading is shown THEN the system SHALL add it to the case notes with a label (normal, fever or low).
-
-### Requirement 6: Microscope tool
-
-**User Story:** As a player, I want to see a blood sample, so that I can check the blood cells.
+**User Story:** As a player, I want to question the patient, so that I gather clues a machine cannot give me.
 
 #### Acceptance Criteria
 
-1. WHEN the player uses the microscope THEN the system SHALL show the case's blood smear (normal, anemia or infection) with a focusing animation and sound.
-2. WHEN the smear is in focus THEN the system SHALL show a one-line caption describing what is visible (e.g. "Red cells look small and pale").
-3. WHEN the microscope is used THEN the system SHALL add the caption to the case notes.
+1. WHEN a case starts THEN the system SHALL animate the patient in, play the arrival sound, and type out the name, location and complaint.
+2. THE system SHALL show 3 questions and allow exactly 2 to be asked; asked and unavailable questions SHALL be shown as used.
+3. WHEN a question is asked THEN the system SHALL type the answer and, if the answer has a clue, pop a "+ CLUE" chip and add the clue card.
+4. WHEN 2 questions have been asked THEN the system SHALL point the player to Examine.
+5. THE player SHALL be able to switch between Talk, Examine, Evidence · n and Town Map at any time via a tab bar. Talk and Examine are views inside the clinic scene; Evidence and Town Map open as full-screen scenes, and BACK returns to the tab the player left.
 
-### Requirement 7: Diagnosis chart
+### Requirement 4: Examine (desk and tools)
 
-**User Story:** As a player, I want to choose a diagnosis after gathering evidence, so that I can treat the patient.
-
-#### Acceptance Criteria
-
-1. WHEN the player opens the diagnosis chart THEN the system SHALL show exactly three options (the correct diagnosis and two distractors) in a shuffled order and the case notes collected so far.
-2. WHEN the player confirms an option THEN the system SHALL lock the choice and evaluate it.
-3. IF the player opens the chart without using any tool THEN the system SHALL ask "Diagnose without examining?" and require a second confirmation.
-
-### Requirement 8: Outcome and fact card
-
-**User Story:** As a player, I want feedback and a real fact after each patient, so that I learn something whether I was right or wrong.
+**User Story:** As a player, I want to examine the patient with real tools on a desk, so that I collect objective evidence.
 
 #### Acceptance Criteria
 
-1. WHEN the diagnosis is correct THEN the system SHALL play the cure animation, stamp "CURED", play the correct sound and award points.
-2. WHEN the diagnosis is wrong THEN the system SHALL play the "gets worse" animation, play the wrong sound, remove one heart, and show the correct diagnosis.
-3. WHEN the outcome animation ends THEN the system SHALL show the case's fact card with the source organisation name.
-4. WHEN the player dismisses the fact card THEN the system SHALL start the next case or the results screen.
+1. WHEN Examine opens THEN the system SHALL show, in the right-hand panel and with the patient staying on the left, a tray of four tool cards (X-RAY, HEART, TEMP, BLOOD), a counter "USED n/4" and the findings collected so far.
+2. WHEN the player opens a tool THEN the panel SHALL show that tool's stage, a caption line, BACK and one action button. The first use SHALL add the clue card, add 10 minutes to the clock and update the EVIDENCE badge; later uses SHALL be free and add nothing.
+3. **X-ray:** the case film SHALL sit on a light box and the player SHALL slide a lens over it (mouse, touch or arrow keys). WHEN the glass covers the marked region THEN code SHALL draw a dashed ring (never baked into the image) and record the clue. Films with nothing to find are read with READ FILM; a normal film SHALL read "Bones look normal". Findings SHALL be shown by shape (gap + ring, or dotted texture), not by colour alone.
+4. **Stethoscope:** the player SHALL drag the chest piece onto the patient's chest (or press PLACE ON CHEST). The monitor SHALL scroll the ECG strip at `rate = caseBpm / loopBpm` (loops recorded at normal 72, fast 120, slow 40, irregular 75 BPM), SHALL show BPM and the rhythm name as text, and SHALL flash a heart icon on every beat, so the finding reads without sound. The beat sound SHALL use the same rate.
+5. **Thermometer:** the mercury column SHALL be drawn by code in 8 steps up the 35–42 °C scale and the number SHALL also be shown as text; a reading below 35 °C SHALL be labelled "below the 35 mark". °F follows the setting once settings exist.
+6. **Microscope:** after PLACE SLIDE the smear (normal / anemia / infection) SHALL fade in over 4 steps with a caption.
+7. THE system SHALL count the distinct tools used for the Sharp Eye bonus.
 
-### Requirement 9: Night shift progression and scoring
+### Requirement 5: Evidence board and diagnosis
 
-**User Story:** As a player, I want a short shift with a score, so that I feel progress and want to replay.
-
-#### Acceptance Criteria
-
-1. WHEN a night shift starts THEN the system SHALL select 5 distinct cases from the case pool using the RNG and set hearts to 3 and score to 0.
-2. WHEN a case is solved correctly THEN the system SHALL add 100 points, plus a Sharp Eye bonus of 50 points if 2 or fewer tools were used. The Sharp Eye bonus is a scoring bonus only; it is not shown as a badge on the results screen.
-3. IF hearts reach 0 THEN the system SHALL end the shift and show the results screen.
-4. WHEN all 5 cases are finished THEN the system SHALL show the results screen.
-5. THE system SHALL show current hearts, score and patient number (e.g. 2/5) during the shift.
-
-### Requirement 10: Results screen
-
-**User Story:** As a player, I want a summary at the end, so that I can see what I learned and play again.
+**User Story:** As a player, I want to prove my diagnosis by tying clues to it, so that I reason instead of guessing.
 
 #### Acceptance Criteria
 
-1. WHEN the results screen opens THEN the system SHALL play the end-of-shift jingle and show score, correct count, the Perfect Shift badge if earned, and the list of conditions seen.
-2. WHEN all 5 cases were correct THEN the system SHALL award the "Perfect Shift" badge.
-3. WHEN the player activates Play Again THEN the system SHALL start a new night shift with a new RNG seed (derived from the current time) so the case order differs from the previous shift.
-4. THE results screen SHALL show the medical disclaimer.
+1. WHEN Evidence opens THEN the system SHALL show every clue collected for this case and 3 diagnosis cards (correct + 2 distractors) in a shuffled order.
+2. WHEN the player selects a clue and then a diagnosis card THEN the system SHALL tie a string between them with a draw-in animation (8 steps) and a pin sound; selecting the same pair again SHALL remove it. A card holds at most 3 strings, and CLEAR STRINGS removes all of them.
+3. EACH diagnosis card SHALL show the number of strings tied to it.
+4. WHEN the player presses Diagnose on a card THEN:
+   1. IF it is correct AND has ≥2 supporting strings, at least one of them from a tool, THEN the system SHALL stamp CURED, play the cure jingle, award points, and open the fact card.
+   2. IF it is correct without that proof THEN the system SHALL show the patient asking for more proof, with no penalty; the case stays open.
+   3. IF it is wrong THEN the system SHALL play the "gets worse" animation (tint + lamp flicker unless reduce-motion), remove 1 reputation heart, reveal the correct diagnosis, and open the fact card.
+5. THE system SHALL NOT ask for confirmation before Diagnose. A wrong choice costs a heart by design; the proof rule (4.2) protects a correct but unproven choice.
 
-### Requirement 11: Case data integrity
+### Requirement 6: Fact card
 
-**User Story:** As a developer, I want case content to be data-driven and validated, so that adding a patient never breaks the game or teaches something wrong.
-
-#### Acceptance Criteria
-
-1. THE system SHALL load all cases from `src/data/cases.json` (which includes a top-level `diagnoses` list of id + label pairs) and validate them against a schema at build time.
-2. IF a case is missing a finding for any tool, a fact, or a source URL THEN validation SHALL fail with a message naming the case and field. In development builds (`NODE_ENV` ≠ `production`) a `TODO` source URL is a warning; in production builds it is a hard error.
-3. IF a case's distractors include its correct diagnosis id or repeat each other THEN validation SHALL fail.
-4. IF a case's `diagnosis` id or any id in `distractors` is not present in the top-level `diagnoses` list THEN validation SHALL fail.
-5. IF no finding in a case is marked as key evidence for the correct diagnosis THEN validation SHALL fail.
-6. WHEN `npm run validate:cases` runs THEN the system SHALL print a pass/fail summary per case.
-
-### Requirement 12: Audio and settings
-
-**User Story:** As a player, I want to control sound and units, so that I can play in class or at home.
+**User Story:** As a player, I want a short real fact after each patient, so that I learn something every time.
 
 #### Acceptance Criteria
 
-1. THE system SHALL loop the background music during the title and clinic scenes.
-2. WHEN the player changes music volume, SFX volume, mute, temperature unit, text size or reduce-motion THEN the system SHALL apply the change immediately and save it in localStorage.
-3. IF localStorage is unavailable THEN the system SHALL keep settings in memory without errors.
-4. WHEN the browser tab is hidden THEN the system SHALL pause all audio and resume it when visible.
+1. WHEN a case ends THEN the system SHALL show the patient with a CURED or WORSE stamp, the right diagnosis when the patient got worse, the fact text (max 3 sentences) and the source organisation (named only when the source has a real URL).
+2. WHEN the player continues THEN the system SHALL start the next case, the night summary, or the Town Report.
 
-### Requirement 13: Accessibility
+### Requirement 7: Reputation and failure
 
-**User Story:** As a player with different abilities or devices, I want to play comfortably, so that no one is left out.
+**User Story:** As a player, I want mistakes to matter but not end my run harshly.
 
 #### Acceptance Criteria
 
-1. THE system SHALL make every action available by mouse, touch and keyboard alone.
-2. THE system SHALL provide every interactive element with a touch hit area of at least 24×24 base pixels (48 device pixels at 2× scale); visual icons may be smaller, with padded interactive zones.
-3. THE system SHALL show a visible focus indicator on the focused element.
-4. WHERE reduce-motion is on THE system SHALL disable screen shake and lamp flicker.
-5. THE system SHALL never convey a finding by colour alone.
-6. THE system SHALL keep text at least 8 px at base resolution and contrast at least 4.5:1 against its panel.
+1. THE system SHALL start with 3 reputation hearts and show them in the HUD.
+2. IF reputation reaches 0 THEN the system SHALL show "Clinic Closed" with Retry Night, which restores the score and hearts saved at the start of that night.
 
-### Requirement 14: Performance and platforms
+### Requirement 8: Town Report and endings
 
-**User Story:** As a player on any device, I want the game to load fast and run smoothly.
+**User Story:** As a player, I want to put all the cases together on a map, so that I solve the town's mystery.
 
 #### Acceptance Criteria
 
-1. THE system SHALL run at 60 FPS on a mid-range phone in landscape.
-2. THE system SHALL keep total shipped assets under 5 MB.
-3. WHEN the device is in portrait THEN the system SHALL show a "Rotate your device" overlay.
-4. THE system SHALL scale the 320×180 canvas by whole-number factors and keep pixels sharp.
+1. WHEN the Town Report opens THEN the system SHALL show the town map with places from `townmap.json` and one pin per case (6 treated + 10 background cases), coloured AND shaped by type (fever, bone, cold, other). From the TOWN MAP tab the map also opens on any night ("browse" mode) with the patients treated so far and the background cases logged up to that night; the questions appear only in the Town Report after Night 3.
+2. THE player SHALL toggle layers (fever, bone, cold, fog); the fog layer SHALL drift and partly hide pins.
+3. WHEN the player hovers, focuses or taps a pin THEN the system SHALL show a tooltip (night, patient, finding).
+4. THE system SHALL ask two questions, each with 3 options: the fever source and the cause of weak bones.
+5. WHEN an answer is chosen THEN the system SHALL show right/wrong feedback and move on. Each question is answered once and scores only when right. The options SHALL be shuffled with the seeded RNG (the same order every time within a run).
+6. WHEN both questions are answered THEN the system SHALL show the John Snow history card, then the Dawn ending if both answers were right, otherwise the Partial ending, which offers to look at the map again.
+
+### Requirement 9: Score, badges and end screen
+
+**User Story:** As a player, I want a summary of how well I did, so that I want to replay.
+
+#### Acceptance Criteria
+
+1. THE system SHALL award 100 per cured patient, +50 Sharp Eye (≤2 tools), +200 per Town Report answer correct on the first try.
+2. THE end screen SHALL show score, hearts, badges (Perfect Night per night, Outbreak Solver), Play Again, LOOK AT THE MAP (Partial ending) and the disclaimer. A list of the conditions learned is planned.
+3. WHEN Play Again is chosen THEN the system SHALL return to the title screen. The saved run was already cleared at the ending (Requirement 2.7), so Start begins a new run.
+
+### Requirement 10: Content data integrity
+
+**User Story:** As a developer, I want all content to be data-driven and validated, so that edits never break the game or teach something wrong.
+
+#### Acceptance Criteria
+
+1. THE system SHALL load `diagnoses.json`, `cases.json`, `story.json` and `townmap.json` and validate them with zod at build time (`prebuild`). *(v1, extended)*
+2. IF a case lacks a question set of exactly 3, any tool finding, a fact, or a source THEN validation SHALL fail naming the case and field.
+3. IF a diagnosis or distractor id is not in `diagnoses.json`, or a distractor equals the answer, or distractors repeat THEN validation SHALL fail. *(v1)*
+4. IF a case has fewer than 2 clues supporting its correct diagnosis, or none of them is a tool finding THEN validation SHALL fail.
+5. IF a clue `supports` an unknown diagnosis id THEN validation SHALL fail.
+6. IF a story night references an unknown case, or a map pin references an unknown place THEN validation SHALL fail.
+7. `TODO` source URLs SHALL warn in dev and fail when `NODE_ENV=production`. *(v1)*
+8. IF a fact text has more than 3 sentences, a frightening word (deadly, fatal, dying, death, kill) or an exclamation mark, or the John Snow card says the pump handle stopped the outbreak, THEN validation SHALL fail.
+9. IF a case pin lies outside the 422×314 map, a case place is not in `townmap.json`, or a fever pin is more than 75 px from the Old Well, THEN validation SHALL fail.
+
+### Requirement 11: Audio and settings *(v1, extended)*
+
+#### Acceptance Criteria
+
+1. THE system SHALL loop the night music in clinic scenes and the map theme on the Town Report.
+2. Settings (music, SFX, mute, °C/°F, text size, reduce motion) SHALL apply immediately and persist with a localStorage fallback.
+3. WHEN the tab is hidden THEN audio SHALL pause and resume when visible.
+
+### Requirement 12: Accessibility *(v1, extended)*
+
+#### Acceptance Criteria
+
+1. Every action SHALL be possible by mouse, touch and keyboard; the evidence board SHALL support selecting a clue and a diagnosis with arrow keys + Enter.
+2. Focus SHALL be visible (yellow ring).
+3. Hit areas SHALL be at least 24×24 px at base resolution.
+4. WHERE reduce-motion is on THE system SHALL disable shake, flicker, fog drift and idle animations (frame 0).
+5. Findings and pin types SHALL never be conveyed by colour alone.
+6. Text SHALL be at least 8 px at base resolution with contrast ≥ 4.5:1.
+
+### Requirement 13: Performance and platforms *(v1, updated)*
+
+#### Acceptance Criteria
+
+1. THE system SHALL fill the window at 16:9 and render the canvas at a whole multiple (1–4×) of 640×360 that is at least the on-screen scale: nearest-neighbour when the on-screen scale is whole, a small smooth downscale otherwise.
+2. THE system SHALL run at 60 FPS on a mid-range phone in landscape and show a rotate overlay in portrait.
+3. Total shipped assets SHALL stay under 8 MB.
+
+## Status notes (30 Nov 2026)
+
+Requirements 1–10 are built and checked in the browser unless listed here. Criteria that are **not yet met**:
+
+| Criterion | State |
+| --- | --- |
+| 1.1 Settings button | Not on the title screen yet; comes with Requirement 11 |
+| 2.3 Night summary (patients, results, score) | The night-end screen shows the letter only |
+| 3.1, 4.x, 5.4, 11.1 Sounds (arrival, tools, stamp, jingles, music) | `AudioManager` is a stub; every sound is also shown on screen |
+| 3.3 "+ CLUE" chip | Not built; the EVIDENCE tab badge counts and pops instead |
+| 4.5 °F | Needs the settings overlay |
+| 8.3 Pin tooltips | Not built |
+| 9.2 Conditions learned | Not built |
+| 11 Settings, mute, pause on hidden tab | Not built |
+| 12.6 Contrast audit | Not done |
+| 13.2 Rotate overlay in portrait, 60 FPS on a phone | Not built or measured |
+
+Checked: 13.3 (shipped assets are about 0.4 MB, audio not included yet).
