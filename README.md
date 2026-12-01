@@ -1,24 +1,23 @@
-# Monster Clinic: Night Shift
+# Monster Clinic: The Long Fog
 
-A browser game where you're the night-shift doctor for monsters. Gather clues with four medical tools, pick the right diagnosis, and learn real human physiology facts after each case.
+## Gameplay preview
 
-Built with Phaser 3, TypeScript, and Vite.
+**Talk.** Ask the patient questions to collect clues.
 
-## Development
+![Talk with a patient in the clinic](docs/previews/gameplay/01-talk.png)
 
-```sh
-npm install
-npm run dev        # local dev server → http://localhost:5173
-npm run build      # production build → dist/
-npm run test       # Vitest unit + property tests
-npm run test:e2e   # Playwright smoke test
-npm run validate:cases  # validate src/data/cases.json
-```
+**Examine.** Use medical tools such as the X-ray viewer.
 
-## Project layout
+![X-ray viewer showing a gap in the upper-arm bone](docs/previews/gameplay/02-examine-xray.png)
 
-See `.kiro/steering/structure.md` for the full folder map.
+**Evidence board.** Tie clues to a diagnosis with strings.
 
-## Licence
+![Evidence board with clues tied to diagnoses](docs/previews/gameplay/03-evidence-board.png)
 
-MIT — see `LICENSE`.
+**Town map.** Place every case on the map to find the source of the outbreak.
+
+![Town map with the fact card on Dr John Snow](docs/previews/gameplay/04-town-map.png)
+
+**Ending.** Finish the three nights and the fog lifts.
+
+![Ending screen at dawn](docs/previews/gameplay/05-ending.png)
