@@ -1,0 +1,14 @@
+{
+  "name": "Monster Clinic: The Long Fog",
+  "short_name": "Monster Clinic",
+  "description": "Be the night doctor for the monster town of Hollowmere and learn real human physiology.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1c1d42",
+  "theme_color": "#1c1d42",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
