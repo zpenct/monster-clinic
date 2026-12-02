@@ -103,6 +103,8 @@ export class ThermometerTool implements ToolPanel {
       this.step += 1;
       const from = THERMOMETER_CHANNEL.neck;
       this.drawMercury(Math.round(from + ((this.targetY - from) * this.step) / RISE_STEPS));
+      // Little ticks that climb in pitch with the mercury.
+      audioManager.play('sfx-thermo-tick', { rate: 0.8 + (0.7 * this.step) / RISE_STEPS });
       if (this.step >= RISE_STEPS) {
         this.rising = false;
         this.finish();
@@ -112,7 +114,10 @@ export class ThermometerTool implements ToolPanel {
 
   private finish(): void {
     this.showResult();
-    if (this.ctx.commit()) audioManager.play('sfx-clue');
+    if (this.ctx.commit()) {
+      audioManager.play('sfx-beep');
+      audioManager.play('sfx-clue', { delayMs: 320 });
+    }
   }
 
   private showResult(): void {

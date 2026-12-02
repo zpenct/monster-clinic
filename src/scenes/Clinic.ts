@@ -9,6 +9,7 @@
  */
 import Phaser from 'phaser';
 import { runtime, placeLabel } from '../core/runtime';
+import { audioManager } from '../audio/AudioManager';
 import { CursorManager } from '../ui/CursorManager';
 import { BASE_SIZE, useBaseCamera } from '../ui/renderScale';
 import { CLINIC, CSS, TOP_BAR } from '../ui/layout';
@@ -19,6 +20,9 @@ import { ExamineView } from '../views/ExamineView';
 import { TalkView } from '../views/TalkView';
 
 type TabId = 'talk' | 'examine' | 'evidence' | 'town';
+
+/** Id of the patient whose arrival bell already rang. */
+let announcedCase: string | null = null;
 
 export class Clinic extends Phaser.Scene {
   private clockText!: Phaser.GameObjects.Text;
@@ -41,6 +45,13 @@ export class Clinic extends Phaser.Scene {
     rt.ensureRun();
     const c = rt.currentCase();
 
+    audioManager.music('music-night-shift');
+    // The door bell rings once per patient, not each time the player returns from the board or map.
+    if (announcedCase !== c.id) {
+      announcedCase = c.id;
+      audioManager.play('sfx-arrive', { delayMs: 200 });
+    }
+
     this.add.image(BASE_SIZE.width / 2, BASE_SIZE.height / 2, 'bg-clinic');
     this.buildPatient(c.patient.sprite, c.patient.name, `Patient ${String(rt.patientNumber())} · ${placeLabel(c.patient.place)}`);
 
@@ -54,6 +65,7 @@ export class Clinic extends Phaser.Scene {
         this.tabs.setBadge('evidence', rt.session().getClues().length, true);
       },
       onRestart: () => {
+        announcedCase = null;
         rt.retryNight();
         this.scene.restart();
       },

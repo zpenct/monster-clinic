@@ -4,6 +4,7 @@
  * blood-*, ecg-*, ui-*.
  */
 import Phaser from 'phaser';
+import { audioFiles } from '../audio/manifest';
 import { FONT_BODY, SZ, addText } from '../ui/widgets';
 import { CursorManager } from '../ui/CursorManager';
 import { BASE_SIZE, useBaseCamera } from '../ui/renderScale';
@@ -77,6 +78,8 @@ export class Preload extends Phaser.Scene {
 
     this.load.on('loaderror', (file: Phaser.Loader.File) => {
       console.warn(`[Preload] Failed: ${file.key}`);
+      // The game is fully playable muted, so a missing sound never blocks the start.
+      if (file.type === 'audio') return;
       this.hasError = true;
       this.showRetry();
     });
@@ -106,6 +109,8 @@ export class Preload extends Phaser.Scene {
     for (const c of CASE_IDS) this.load.image(`xray-${c}`, `assets/sprites/xray/${c}.png`);
 
     for (const [key, file] of UI) this.load.image(key, `assets/sprites/ui/${file}.png`);
+
+    for (const [key, urls] of audioFiles()) this.load.audio(key, [...urls]);
   }
 
   create(): void {

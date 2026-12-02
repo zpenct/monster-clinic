@@ -11,6 +11,8 @@ import { FactCard } from './scenes/FactCard';
 import { NightEnd } from './scenes/NightEnd';
 import { TownMap } from './scenes/TownMap';
 import { Results } from './scenes/Results';
+import { audioManager } from './audio/AudioManager';
+import { phaserBackend } from './audio/phaserBackend';
 import { CursorManager } from './ui/CursorManager';
 import { fitSize, isExactScale, renderFactor } from './ui/integerScale';
 import { BASE_SIZE, renderScale, setRenderScale } from './ui/renderScale';
@@ -75,6 +77,7 @@ if (import.meta.env.DEV) {
 game.events.once(Phaser.Core.Events.READY, () => {
   sizeGameContainer();
   CursorManager.init(game);
+  audioManager.attach(phaserBackend(game.sound));
   // Start with default pixel cursor.
   CursorManager.set('default');
 });

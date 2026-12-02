@@ -79,9 +79,9 @@ v2 turns the game into the story "The Long Fog". Phase 0 lists v1 work that alre
   - [x] 6.4 Ending scene: Dawn / Partial text, score, badges, conditions learned, Play Again, disclaimer. *Done in `Results`; the "conditions learned" list is still open. The fog thins in steps at dawn.*
     - _Requirements: 8.6, 9.2, 9.3_
 
-- [ ] 7. Audio
-  - [ ] 7.1 Create music and SFX in the Audio Manifest (chiptune synth script in `tools/` or jsfxr), `.ogg` + `.mp3`, seamless loops.
-  - [ ] 7.2 `AudioManager` (unlock, volumes, mute, pause on hidden) and wire every sound.
+- [x] 7. Audio
+  - [x] 7.1 Create music and SFX in the Audio Manifest (chiptune synth script in `tools/`), `.ogg` + `.mp3`, seamless loops. *`tools/gen_audio.py`; needs `pip install numpy soundfile lameenc`.*
+  - [x] 7.2 `AudioManager` (unlock, volumes, mute, pause on hidden) and wire every sound. *Pause on hidden is Phaser's default. Settings screen controls wait for 8.1. Not yet checked by ear in the browser.*
     - _Requirements: 11.1, 11.3_
 
 - [ ] 8. Settings, accessibility, quality

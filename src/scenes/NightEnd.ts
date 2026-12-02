@@ -3,6 +3,7 @@
  * unsigned note). CONTINUE starts the next night.
  */
 import Phaser from 'phaser';
+import { audioManager } from '../audio/AudioManager';
 import { runtime } from '../core/runtime';
 import { CursorManager } from '../ui/CursorManager';
 import { CSS } from '../ui/layout';
@@ -24,6 +25,7 @@ export class NightEnd extends Phaser.Scene {
     const rt = runtime();
     rt.ensureRun();
 
+    audioManager.play('sfx-paper');
     this.add.image(width / 2, height / 2, 'bg-desk');
     this.add.rectangle(0, 0, width, height, 0x0b0e1a, 0.45).setOrigin(0, 0);
 
