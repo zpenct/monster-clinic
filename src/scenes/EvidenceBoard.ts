@@ -232,6 +232,7 @@ export class EvidenceBoard extends Phaser.Scene {
 
     if (outcome.cured) {
       dropStamp(this, 'ui-stamp-cured', BOARD.stamp.x, BOARD.stamp.y, 2);
+      audioManager.play('sfx-cure', { delayMs: 450 });
       const bonus = outcome.tools <= 2 ? ' That includes the Sharp Eye bonus.' : '';
       this.setHint(`Cured. +${String(outcome.points)} points.${bonus}`);
       this.time.delayedCall(2200, () => {
@@ -240,6 +241,7 @@ export class EvidenceBoard extends Phaser.Scene {
     } else {
       lampFlicker(this);
       dropStamp(this, 'ui-stamp-worse', BOARD.stamp.x, BOARD.stamp.y, 2);
+      audioManager.play('sfx-worse', { delayMs: 450 });
       this.setHint(`${c.worse} Reputation -1.`);
       this.time.delayedCall(3000, () => {
         this.scene.start('FactCard', data);

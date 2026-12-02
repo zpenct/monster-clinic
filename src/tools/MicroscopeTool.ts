@@ -71,6 +71,7 @@ export class MicroscopeTool implements ToolPanel {
       return;
     }
     this.fading = true;
+    audioManager.play('sfx-focus');
     this.step = 0;
     this.stepMs = 0;
     this.empty.setVisible(false);

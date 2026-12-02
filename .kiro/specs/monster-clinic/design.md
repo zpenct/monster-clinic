@@ -333,19 +333,24 @@ Fonts (self-hosted, SIL OFL, licence files included): Silkscreen for caps labels
 
 ## Audio
 
-`AudioManager` is a stub: no audio files exist yet. The scenes already use these keys, so real sounds only need the manifest below and the manager.
+All sounds are synthesised by `tools/gen_audio.py` (`npm run gen:audio`) and listed with their loudness in `src/audio/manifest.ts`. `AudioManager` takes an injected backend (`phaserBackend.ts`), so it is unit-tested in Node. Comfort rules: soft low-to-mid tones, no sound retriggers within 35 ms, music cross-fades and ducks under jingles, a locked or missing sound is a silent no-op, and a missing audio file never blocks Preload.
 
 | Key used in code | Where |
 | --- | --- |
-| music-night-shift | Title |
+| music-night-shift | Title, Clinic (A minor, 110 BPM, 8 bars) |
+| music-map | Town map, ending (D minor, 84 BPM, 8 bars) |
 | sfx-ui-click, sfx-tool-select | buttons, tabs, cards |
-| sfx-dialog-blip | typewriter |
+| sfx-dialog-blip | typewriter (three pitches in rotation) |
+| sfx-arrive | door bell, once per patient |
+| sfx-xray, sfx-focus, sfx-beep, sfx-thermo-tick | X-ray scan, microscope focus, thermometer ticks and beeps |
+| sfx-paper | night-end letter |
 | sfx-clue | a tool records a clue |
 | sfx-heartbeat (`rate = bpm / loopBpm`) | stethoscope beat |
 | sfx-string, sfx-stamp | evidence board |
-| sfx-cure, sfx-wrong | report answers |
+| sfx-cure, sfx-worse | CURED jingle; a gentle "wah-wah-waaah" for a worse patient |
+| sfx-wrong | wrong map answer ("uh-oh") |
 
-Still to design (Requirement 11): night and map music loops, arrival bell, X-ray scan, thermometer beep, cure and worse jingles. Chiptune only; `.ogg` + `.mp3`; seamless loops.
+Music loops end on a whole bar and echoes wrap around the loop point; the `.mp3` fallback (Safari) may leave a tiny gap at the loop point. Volume and mute live in `AudioManager` (saved in `monster-clinic:settings`); the Settings screen (task 8.1) will expose them.
 
 ## Error Handling
 

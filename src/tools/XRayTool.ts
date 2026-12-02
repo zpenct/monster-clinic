@@ -109,7 +109,10 @@ export class XRayTool implements ToolPanel {
     this.drawRing();
     // The lens frame would cover the ring, so it is put away once the finding is made.
     if (this.ctx.finding.region) this.putAwayLens();
-    if (this.ctx.commit()) audioManager.play('sfx-clue');
+    if (this.ctx.commit()) {
+      audioManager.play('sfx-xray');
+      audioManager.play('sfx-clue', { delayMs: 380 });
+    }
     this.ctx.setAction(null);
   }
 

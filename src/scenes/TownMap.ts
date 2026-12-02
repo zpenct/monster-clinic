@@ -89,6 +89,7 @@ export class TownMap extends Phaser.Scene {
     this.rt = runtime();
     this.rt.ensureRun();
     this.mode = data?.mode ?? 'browse';
+    audioManager.music('music-map');
     this.layers = { ...DEFAULT_LAYERS };
     this.pins = [];
     this.fog = [];

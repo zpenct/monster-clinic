@@ -6,6 +6,7 @@
  * Disclaimer at the bottom (product rule: also on the end screens).
  */
 import Phaser from 'phaser';
+import { audioManager } from '../audio/AudioManager';
 import { runtime } from '../core/runtime';
 import { CursorManager } from '../ui/CursorManager';
 import { FogDrift } from '../ui/fogDrift';
@@ -62,6 +63,7 @@ export class Results extends Phaser.Scene {
     this.keyboardMode = false;
 
     const kind: Kind = data?.closed === true ? 'closed' : rt.story.ending();
+    audioManager.music('music-map');
     this.add.image(width / 2, height / 2, kind === 'dawn' ? 'bg-dawn' : 'bg-title');
     if (kind !== 'dawn') this.add.rectangle(0, 0, width, height, 0x0b0e1a, 0.5).setOrigin(0, 0);
     this.fog = new FogDrift(
